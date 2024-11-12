@@ -97,7 +97,7 @@ return [
 
     'cipher' => 'AES-256-CBC',
 
-    'key' => env('NKnBrdwuNZr$GJ3ZQ8k9v@od3fLs$P3p'),
+    'key' => env('APP_KEY'),
 
     'previous_keys' => [
         ...array_filter(
