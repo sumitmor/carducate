@@ -14,6 +14,8 @@ return new class extends Migration
         Schema::create('faqs', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
+
+            //custom added attributes
             $table->text('question');
             $table->text('answer');
         });
