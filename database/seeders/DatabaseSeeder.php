@@ -20,5 +20,7 @@ class DatabaseSeeder extends Seeder
 
         $this-> call([FaqSeeder::class]);
 
+        $this-> call([RoleTableSeeder::class]);
+
     }
 }
