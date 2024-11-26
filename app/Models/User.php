@@ -18,6 +18,11 @@ class User extends Authenticatable
         return $this->belongsToMany(Role::class);
     }
 
+    public function tickets(): BelongsToMany
+    {
+        return $this->belongsToMany(Ticket::class);
+    }
+
     /**
      * The attributes that are mass assignable.
      *
