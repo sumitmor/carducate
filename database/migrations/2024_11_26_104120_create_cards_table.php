@@ -14,6 +14,11 @@ return new class extends Migration
         Schema::create('cards', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
+
+            //Custom Attributes
+            $table->text('question');
+            $table->text('answer');
+            $table->text('category');
         });
     }
 

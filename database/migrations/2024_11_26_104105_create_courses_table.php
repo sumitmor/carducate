@@ -14,6 +14,10 @@ return new class extends Migration
         Schema::create('courses', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
+
+            //Custom Attributes
+            $table->string('course_name', 50);
+            $table->boolean('visible');
         });
     }
 

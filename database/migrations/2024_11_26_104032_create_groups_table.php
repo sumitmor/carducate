@@ -14,6 +14,10 @@ return new class extends Migration
         Schema::create('groups', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
+
+            //Custom Attributes
+            $table->string('group_name', 50);
+            $table->string('password', 50);
         });
     }
 

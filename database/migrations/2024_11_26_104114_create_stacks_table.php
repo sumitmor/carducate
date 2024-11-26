@@ -14,6 +14,9 @@ return new class extends Migration
         Schema::create('stacks', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
+
+            //Custom Attributes
+            $table->string('stack_name', 50);
         });
     }
 
