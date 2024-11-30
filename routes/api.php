@@ -9,6 +9,5 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 
-// faq routes
-Route::apiResource('faq', [FaqController::class, 'index']);
-Route::apiResource('faq/{id}', [FaqController::class, 'show']);
+// faq route
+Route::apiResource('faq', FaqController::class);

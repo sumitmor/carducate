@@ -26,5 +26,8 @@ class DatabaseSeeder extends Seeder
 
         $this-> call([TicketTableSeeder::class]);
 
+        $this-> call([CardTableSeeder::class]);
+
+        $this-> call([CourseTableSeeder::class]);
     }
 }

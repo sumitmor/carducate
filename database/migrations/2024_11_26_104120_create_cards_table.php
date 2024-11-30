@@ -18,7 +18,7 @@ return new class extends Migration
             //Custom Attributes
             $table->text('question');
             $table->text('answer');
-            $table->text('category');
+            $table->text('category')->nullable();
         });
     }
 

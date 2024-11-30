@@ -20,8 +20,8 @@ class TicketFactory extends Factory
     public function definition(): array
     {
         return [
-            'sender_id' => $this->faker->randomElement([1,2,3,4,5,6,7,8,9,10]),
-            'receiver_id' => $this->faker->randomElement([1,2,3,4,5,6,7,8,9,10]),
+            'sender_id' => $this->faker->randomElement([1,2,3,4,5]),
+            'receiver_id' => $this->faker->randomElement([1,2,3,4,5]),
             'msg' => $this->faker->text()
         ];
     }
