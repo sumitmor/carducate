@@ -14,4 +14,14 @@ class Ticket extends Model
         'receiver_id',
         'msg'
     ];
+
+    public function sender(): BelongsTo
+    {
+        return $this->belongsTo(Userinfo::class);
+    }
+
+    public function receiver(): BelongsTo
+    {
+        return $this->belongsTo(Userinfo::class);
+    }
 }

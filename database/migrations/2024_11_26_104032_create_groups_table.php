@@ -19,6 +19,14 @@ return new class extends Migration
             $table->string('group_name', 50);
             $table->string('password', 50);
         });
+
+        Schema::create('group_userinfo', function (Blueprint $table) {
+            $table->BigInteger('group_id')->unsigned()->index();
+            $table->foreign('group_id')->references('id')->on('groups')->onDelete('cascade');
+            $table->BigInteger('user_id')->unsigned()->index();
+            $table->foreign('user_id')->references('user_id')->on('userinfos')->onDelete('cascade');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -26,6 +34,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('group_userinfo');
         Schema::dropIfExists('groups');
     }
 };

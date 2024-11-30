@@ -19,6 +19,22 @@ return new class extends Migration
             $table->string('course_name', 50);
             $table->boolean('visible');
         });
+
+        Schema::create('course_group', function (Blueprint $table) {
+            $table->BigInteger('course_id')->unsigned()->index();
+            $table->foreign('course_id')->references('id')->on('courses')->onDelete('cascade');
+            $table->BigInteger('group_id')->unsigned()->index();
+            $table->foreign('group_id')->references('id')->on('groups')->onDelete('cascade');
+            $table->timestamps();
+        });
+
+        Schema::create('course_userinfo', function (Blueprint $table) {
+            $table->BigInteger('course_id')->unsigned()->index();
+            $table->foreign('course_id')->references('id')->on('courses')->onDelete('cascade');
+            $table->BigInteger('userinfo_id')->unsigned()->index();
+            $table->foreign('userinfo_id')->references('user_id')->on('userinfos')->onDelete('cascade');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -26,6 +42,8 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('course_group');
+        Schema::dropIfExists('course_userinfo');
         Schema::dropIfExists('courses');
     }
 };
