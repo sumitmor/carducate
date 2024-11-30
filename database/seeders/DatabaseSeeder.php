@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
 
         $this-> call([UserTableSeeder::class]);
 
+        $this-> call([UserinfoTableSeeder::class]);
+
         $this-> call([FaqTableSeeder::class]);
 
         $this-> call([RoleTableSeeder::class]);

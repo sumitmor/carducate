@@ -19,11 +19,11 @@ return new class extends Migration
             $table->string('name', 50);
         });
 
-        Schema::create('user_role', function (Blueprint $table){
+        Schema::create('userinfo_role', function (Blueprint $table){
            $table->BigInteger('role_id')->unsigned()->index();
            $table->foreign('role_id')->references('id')->on('roles')->onDelete('cascade');
            $table->BigInteger('user_id')->unsigned()->index();
-           $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
+           $table->foreign('user_id')->references('user_id')->on('userinfos')->onDelete('cascade');
            $table->timestamps();
         });
 
@@ -34,7 +34,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('user_role');
+        Schema::dropIfExists('userinfo_role');
         Schema::dropIfExists('roles');
     }
 };

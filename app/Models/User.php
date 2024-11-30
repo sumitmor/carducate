@@ -13,16 +13,6 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
-    public function roles(): BelongsToMany
-    {
-        return $this->belongsToMany(Role::class);
-    }
-
-    public function tickets(): BelongsToMany
-    {
-        return $this->belongsToMany(Ticket::class);
-    }
-
     /**
      * The attributes that are mass assignable.
      *
