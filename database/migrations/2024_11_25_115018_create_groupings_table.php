@@ -11,18 +11,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('groups', function (Blueprint $table) {
+        Schema::create('groupings', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
 
             //Custom Attributes
-            $table->string('group_name', 50);
+            $table->string('grouping_name', 50);
             $table->string('password', 50);
         });
 
-        Schema::create('group_userinfo', function (Blueprint $table) {
-            $table->BigInteger('group_id')->unsigned()->index();
-            $table->foreign('group_id')->references('id')->on('groups')->onDelete('cascade');
+        Schema::create('grouping_userinfo', function (Blueprint $table) {
+            $table->BigInteger('grouping_id')->unsigned()->index();
+            $table->foreign('grouping_id')->references('id')->on('groupings')->onDelete('cascade');
             $table->BigInteger('user_id')->unsigned()->index();
             $table->foreign('user_id')->references('user_id')->on('userinfos')->onDelete('cascade');
             $table->timestamps();
@@ -34,7 +34,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('group_userinfo');
-        Schema::dropIfExists('groups');
+        Schema::dropIfExists('course_group');
+        Schema::dropIfExists('grouping_userinfo');
+        Schema::dropIfExists('groupings');
     }
 };

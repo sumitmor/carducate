@@ -19,6 +19,8 @@ return new class extends Migration
             $table->text('question');
             $table->text('answer');
             $table->text('category')->nullable();
+            $table->BigInteger('stack_id')->unsigned()->index()->nullable();
+            $table->foreign('stack_id')->references('id')->on('stacks')->onDelete('cascade');
         });
     }
 

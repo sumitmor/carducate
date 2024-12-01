@@ -17,6 +17,8 @@ return new class extends Migration
 
             //Custom Attributes
             $table->string('stack_name', 50);
+            $table->BigInteger('course_id')->unsigned()->index();
+            $table->foreign('course_id')->references('id')->on('courses')->onDelete('cascade');
         });
     }
 

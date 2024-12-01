@@ -23,7 +23,7 @@ class Userinfo extends Model
 
     public function groups(): BelongsToMany
     {
-        return $this->belongsToMany(Group::class);
+        return $this->belongsToMany(Grouping::class);
     }
 
     public function courses(): BelongsToMany

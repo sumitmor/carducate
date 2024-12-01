@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use App\Models\User;
 use App\Models\Userinfo;
 
 class UserinfoTableSeeder extends Seeder
@@ -14,36 +15,15 @@ class UserinfoTableSeeder extends Seeder
     public function run(): void
     {
         //Userinfo::factory()->count(10)->create();
+        
+        $users = collect(User::all());
 
-        Userinfo::factory()->create([
-            'user_id' => '1',
-        ]);
-        Userinfo::factory()->create([
-            'user_id' => '2',
-        ]);
-        Userinfo::factory()->create([
-            'user_id' => '3',
-        ]);
-        Userinfo::factory()->create([
-            'user_id' => '4',
-        ]);
-        Userinfo::factory()->create([
-            'user_id' => '5',
-        ]);
-        Userinfo::factory()->create([
-            'user_id' => '6',
-        ]);
-        Userinfo::factory()->create([
-            'user_id' => '7',
-        ]);
-        Userinfo::factory()->create([
-            'user_id' => '8',
-        ]);
-        Userinfo::factory()->create([
-            'user_id' => '9',
-        ]);
-        Userinfo::factory()->create([
-            'user_id' => '10',
-        ]);
+        for ($i = 0; $i < sizeof($users); $i++) {
+            Userinfo::factory()->create([
+                'created_at' => $users[$i]->created_at,
+                'updated_at' => $users[$i]->updated_at,
+                'user_id' => $users[$i]->id,
+            ]);
+        }
     }
 }

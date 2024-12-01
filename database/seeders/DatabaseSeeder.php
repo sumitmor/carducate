@@ -20,14 +20,18 @@ class DatabaseSeeder extends Seeder
 
         $this-> call([UserinfoTableSeeder::class]);
 
-        $this-> call([FaqTableSeeder::class]);
-
         $this-> call([RoleTableSeeder::class]);
+
+        $this-> call([FaqTableSeeder::class]);
 
         $this-> call([TicketTableSeeder::class]);
 
+        $this-> call([CourseTableSeeder::class]);
+
+        $this-> call([StackTableSeeder::class]);
+
         $this-> call([CardTableSeeder::class]);
 
-        $this-> call([CourseTableSeeder::class]);
+        $this-> call([GroupingTableSeeder::class]);
     }
 }
