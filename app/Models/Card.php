@@ -10,6 +10,13 @@ class Card extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'question',
+        'answer',
+        'category',
+        'stack_id'
+    ];
+
     public function stack(): BelongsTo
     {
         return $this->belongsTo(Stack::class);
