@@ -14,11 +14,17 @@ class RoleTableSeeder extends Seeder
      */
     public function run(): void
     {
-
+        Role::factory()->create([
+            'name' => 'User',
+        ]);
+        Role::factory()->create([
+            'name' => 'Schüler',
+        ]);
+        Role::factory()->create([
+            'name' => 'Lehrer',
+        ]);
         Role::factory()->create([
             'name' => 'Admin',
         ]);
-
-
     }
 }
