@@ -33,6 +33,12 @@ class RoleController extends Controller
         return $role;
     }
 
+    public function showUsers(string $id)
+    {
+        $role = Role::find($id);
+        return $role->users()->withPivot('role_id')->get();
+    }
+    
     /**
      * Update the specified resource in storage.
      */

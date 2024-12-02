@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Ticket;
+use App\Models\Userinfo;
 use Illuminate\Http\Request;
 
 class TicketController extends Controller
@@ -31,6 +32,15 @@ class TicketController extends Controller
     {
         $ticket = Ticket::find($id);
         return $ticket;
+    }
+
+    public function showUsers(string $id)
+    {
+        $ticket = Ticket::find($id);
+        $users = array();
+        array_push($users, UserInfo::find($ticket->receiver_id));
+        array_push($users, UserInfo::find($ticket->sender_id));
+        return json_encode($users, JSON_PRETTY_PRINT);
     }
 
     /**

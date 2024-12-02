@@ -31,10 +31,12 @@ Route::apiResource('course', CourseController::class);
 Route::apiResource('faq', FaqController::class);
 
 // grouping routes
+Route::get('grouping/{id}/users/', [GroupingController::class, 'showUsers']);
 Route::get('grouping/{id}/courses/', [GroupingController::class, 'showCourses']);
 Route::apiResource('grouping', GroupingController::class);
 
 // role routes
+Route::get('role/{id}/users/', [RoleController::class, 'showUsers']);
 Route::apiResource('role', RoleController::class);
 
 // stack routes
@@ -43,7 +45,9 @@ Route::get('stack/{id}/course/', [StackController::class, 'showCourse']);
 Route::apiResource('stack', StackController::class);
 
 // ticket routes
+Route::get('ticket/{id}/users/', [TicketController::class, 'showUsers']);
 Route::apiResource('ticket', TicketController::class);
 
 // userinfo routes
+Route::get('userinfo/{id}/user/', [UserinfoController::class, 'showUser']);
 Route::apiResource('userinfo', UserinfoController::class);
