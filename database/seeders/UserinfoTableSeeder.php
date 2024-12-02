@@ -22,7 +22,7 @@ class UserinfoTableSeeder extends Seeder
             Userinfo::factory()->create([
                 'created_at' => $users[$i]->created_at,
                 'updated_at' => $users[$i]->updated_at,
-                'user_id' => $users[$i]->id,
+                'id' => $users[$i]->id,
             ]);
         }
     }

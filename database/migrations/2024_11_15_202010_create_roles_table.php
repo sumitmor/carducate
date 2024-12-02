@@ -22,8 +22,8 @@ return new class extends Migration
         Schema::create('role_userinfo', function (Blueprint $table){
            $table->BigInteger('role_id')->unsigned()->index();
            $table->foreign('role_id')->references('id')->on('roles')->onDelete('cascade');
-           $table->BigInteger('user_id')->unsigned()->index();
-           $table->foreign('user_id')->references('user_id')->on('userinfos')->onDelete('cascade');
+           $table->BigInteger('userinfo_id')->unsigned()->index();
+           $table->foreign('userinfo_id')->references('id')->on('userinfos')->onDelete('cascade');
            $table->timestamps();
         });
 

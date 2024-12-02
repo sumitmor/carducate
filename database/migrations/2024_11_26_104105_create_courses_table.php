@@ -32,7 +32,7 @@ return new class extends Migration
             $table->BigInteger('course_id')->unsigned()->index();
             $table->foreign('course_id')->references('id')->on('courses')->onDelete('cascade');
             $table->BigInteger('userinfo_id')->unsigned()->index();
-            $table->foreign('userinfo_id')->references('user_id')->on('userinfos')->onDelete('cascade');
+            $table->foreign('userinfo_id')->references('id')->on('userinfos')->onDelete('cascade');
             $table->timestamps();
         });
     }

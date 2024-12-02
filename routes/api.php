@@ -17,26 +17,33 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 
-// card route
+// card routes
+Route::get('card/{id}/stack/', [CardController::class, 'showStack']);
+Route::get('card/{id}/course/', [CardController::class, 'showCourse']);
 Route::apiResource('card', CardController::class);
 
-// course route
+// course routes
+Route::get('course/{id}/stacks/', [CourseController::class, 'showStacks']);
+Route::get('course/{id}/cards/', [CourseController::class, 'showCards']);
 Route::apiResource('course', CourseController::class);
 
-// faq route
+// faq routes
 Route::apiResource('faq', FaqController::class);
 
-// grouping route
+// grouping routes
+Route::get('grouping/{id}/courses/', [GroupingController::class, 'showCourses']);
 Route::apiResource('grouping', GroupingController::class);
 
-// role route
+// role routes
 Route::apiResource('role', RoleController::class);
 
-// stack route
+// stack routes
+Route::get('stack/{id}/cards/', [StackController::class, 'showCards']);
+Route::get('stack/{id}/course/', [StackController::class, 'showCourse']);
 Route::apiResource('stack', StackController::class);
 
-// ticket route
+// ticket routes
 Route::apiResource('ticket', TicketController::class);
 
-// userinfo route
+// userinfo routes
 Route::apiResource('userinfo', UserinfoController::class);

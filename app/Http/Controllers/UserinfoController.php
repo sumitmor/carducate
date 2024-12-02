@@ -29,8 +29,7 @@ class UserinfoController extends Controller
      */
     public function show(string $id)
     {
-        //$userinfo = Userinfo::find($id);
-        $userinfo = Userinfo::where('user_id', $id)->first();
+        $userinfo = Userinfo::find($id);
         return $userinfo;
     }
 

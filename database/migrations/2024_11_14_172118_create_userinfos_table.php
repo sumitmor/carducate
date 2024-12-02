@@ -16,8 +16,8 @@ return new class extends Migration
             $table->timestamps();
 
             //Custom Attributes
-            $table->BigInteger('user_id')->unsigned()->index();
-            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');;
+            $table->BigInteger('id')->unsigned()->index();
+            $table->foreign('id')->references('id')->on('users')->onDelete('cascade');;
         });
     }
 

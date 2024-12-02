@@ -23,8 +23,8 @@ return new class extends Migration
         Schema::create('grouping_userinfo', function (Blueprint $table) {
             $table->BigInteger('grouping_id')->unsigned()->index();
             $table->foreign('grouping_id')->references('id')->on('groupings')->onDelete('cascade');
-            $table->BigInteger('user_id')->unsigned()->index();
-            $table->foreign('user_id')->references('user_id')->on('userinfos')->onDelete('cascade');
+            $table->BigInteger('userinfo_id')->unsigned()->index();
+            $table->foreign('userinfo_id')->references('id')->on('userinfos')->onDelete('cascade');
             $table->timestamps();
         });
     }

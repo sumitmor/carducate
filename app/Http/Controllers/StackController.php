@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Stack;
+use App\Models\Card;
+use App\Models\Course;
 use Illuminate\Http\Request;
 
 class StackController extends Controller
@@ -31,6 +33,18 @@ class StackController extends Controller
     {
         $stack = Stack::find($id);
         return $stack;
+    }
+
+    public function showCards(string $id) {
+        $stack = Stack::find($id);
+        $cards = Card::where('stack_id', $stack->id)->get();
+        return $cards;
+    }
+
+    public function showCourse(string $id) {
+        $stack = Stack::find($id);
+        $course = Course::find($stack->course_id);
+        return $course;
     }
 
     /**

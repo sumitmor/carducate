@@ -17,9 +17,9 @@ return new class extends Migration
             
             //custom added attributes
             $table->biginteger('sender_id')->unsigned()->index();
-            $table->foreign('sender_id')->references('user_id')->on('userinfos')->onDelete('cascade');
+            $table->foreign('sender_id')->references('id')->on('userinfos')->onDelete('cascade');
             $table->biginteger('receiver_id')->unsigned()->index();
-            $table->foreign('receiver_id')->references('user_id')->on('userinfos')->onDelete('cascade');
+            $table->foreign('receiver_id')->references('id')->on('userinfos')->onDelete('cascade');
             $table->text('msg');
         });
     }

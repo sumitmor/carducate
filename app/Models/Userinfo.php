@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Userinfo extends Model
@@ -21,7 +22,7 @@ class Userinfo extends Model
         return $this->belongsToMany(Role::class);
     }
 
-    public function groups(): BelongsToMany
+    public function groupings(): BelongsToMany
     {
         return $this->belongsToMany(Grouping::class);
     }
