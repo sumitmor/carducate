@@ -38,7 +38,7 @@ class CourseController extends Controller
     public function showStacks(string $id)
     {
         $course = Course::find($id);
-        $stacks = Stack::where('course_id', $course->id)->get();
+        $stacks = $course->stacks()->get();
         return $stacks;
     }
 

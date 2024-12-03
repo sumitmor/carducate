@@ -12,6 +12,8 @@ class Userinfo extends Model
 {
     use HasFactory;
 
+    protected $fillable = ['id'];
+
     public function user(): HasOne
     {
         return $this->belongsTo(User::class);

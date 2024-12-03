@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth; // Für Auth
 use Illuminate\Support\Facades\Hash; // Für Hash::make
 use Illuminate\Support\Facades\Validator; // Für Validator::make
 use App\Models\User;
+use App\Models\Userinfo;
 
 class AuthController extends Controller
 {
@@ -26,6 +27,10 @@ class AuthController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+        ]);
+        //eintrag des neuen users in der userinfos erstellen
+        Userinfo::create([
+            'id' => $user->id,
         ]);
         $token = $user->createToken('auth_token')->plainTextToken;
         return response()->json([

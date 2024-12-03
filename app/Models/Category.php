@@ -13,4 +13,9 @@ class Category extends Model
     {
         return $this->belongsToMany(Userinfo::class);
     }
+
+    public function cards(): BelongsToMany
+    {
+        return $this->belongsToMany(Card::class);
+    }
 }

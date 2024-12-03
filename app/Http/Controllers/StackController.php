@@ -37,7 +37,7 @@ class StackController extends Controller
 
     public function showCards(string $id) {
         $stack = Stack::find($id);
-        $cards = Card::where('stack_id', $stack->id)->get();
+        $cards = $stack->cards()->get();
         return $cards;
     }
 

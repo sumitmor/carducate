@@ -8,6 +8,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\StackController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\UserinfoController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\AuthController;
 
 use Illuminate\Http\Request;
@@ -55,3 +56,6 @@ Route::apiResource('ticket', TicketController::class);
 // userinfo routes
 Route::get('userinfo/{id}/user/', [UserinfoController::class, 'showUser']);
 Route::apiResource('userinfo', UserinfoController::class);
+
+// category routes
+Route::apiResource('category', CategoryController::class);
