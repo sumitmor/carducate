@@ -8,14 +8,18 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\StackController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\UserinfoController;
+use App\Http\Controllers\AuthController;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+Route::get('/login', [AuthController::class, 'login'])->name('login');
+
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
-
 
 // card routes
 Route::get('card/{id}/stack/', [CardController::class, 'showStack']);
