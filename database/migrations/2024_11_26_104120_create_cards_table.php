@@ -22,6 +22,14 @@ return new class extends Migration
             $table->BigInteger('stack_id')->unsigned()->index()->nullable();
             $table->foreign('stack_id')->references('id')->on('stacks')->onDelete('cascade');
         });
+
+        Schema::create('card_category', function (Blueprint $table) {
+            $table->BigInteger('card_id')->unsigned()->index();
+            $table->foreign('card_id')->references('id')->on('cards')->onDelete('cascade');
+            $table->BigInteger('category_id')->unsigned()->index();
+            $table->foreign('category_id')->references('id')->on('categories')->onDelete('cascade');
+            $table->timestamps();
+        });
     }
 
     /**
@@ -29,6 +37,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('card_category');
         Schema::dropIfExists('cards');
     }
 };
