@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Category;
-use App\Models\Card;
 
 class CategoryCardsController extends Controller
 {
@@ -28,10 +27,10 @@ class CategoryCardsController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $category_id)
+    public function show(string $category_id, string $card_id)
     {
         $category = Category::find($category_id);
-        return $category->cards()->withPivot('category_id')->get();
+        return $category->cards()->withPivot('category_id')->find($card_id);
     }
 
     /**

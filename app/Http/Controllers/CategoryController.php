@@ -21,7 +21,18 @@ class CategoryController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'category_name' => 'required|string|max:255',
+        ]);
+
+        $category = Category::firstOrCreate([
+            'category_name' => $validated['category_name'],
+        ]);
+        
+        return response()->json([
+            'message' => $category->wasRecentlyCreated ? 'Category created successfully!' : 'Category already exists!',
+            'category' => $category
+        ], 201);
     }
 
     /**

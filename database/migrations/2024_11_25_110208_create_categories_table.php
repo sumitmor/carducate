@@ -16,7 +16,7 @@ return new class extends Migration
             $table->timestamps();
 
             //custom added attributes
-            $table->string('category_name', 50);
+            $table->string('category_name', 50)->unique();
         });
     }
 

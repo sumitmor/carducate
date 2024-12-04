@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Userinfo;
-use App\Models\User;
 use Illuminate\Http\Request;
 
 class UserinfoController extends Controller
@@ -32,13 +31,6 @@ class UserinfoController extends Controller
     {
         $userinfo = Userinfo::find($id);
         return $userinfo;
-    }
-
-    public function showUser(string $id)
-    {
-        $userinfo = Userinfo::find($id);
-        $user = User::find($id);
-        return $user;
     }
 
     /**

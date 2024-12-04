@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -21,6 +22,11 @@ class Card extends Model
     public function stack(): BelongsTo
     {
         return $this->belongsTo(Stack::class);
+    }
+
+    public function course(): BelongsTo
+    {
+        return $this->stack()->first()->course();
     }
 
     public function categories(): BelongsToMany

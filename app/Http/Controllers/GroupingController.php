@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Grouping;
-use App\Models\Course;
-use App\Models\Userinfo;
 use Illuminate\Http\Request;
 
 class GroupingController extends Controller
@@ -33,18 +31,6 @@ class GroupingController extends Controller
     {
         $grouping = Grouping::find($id);
         return $grouping;
-    }
-
-    public function showCourses(string $id)
-    {
-        $grouping = Grouping::find($id);
-        return $grouping->courses()->withPivot('grouping_id')->get();
-    }
-
-    public function showUsers(string $id)
-    {
-        $grouping = Grouping::find($id);
-        return $grouping->userinfos()->withPivot('grouping_id')->get();
     }
 
     /**
