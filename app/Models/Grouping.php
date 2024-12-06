@@ -11,7 +11,7 @@ class Grouping extends Model
     use HasFactory;
 
     protected $fillable = [
-        'grouping_password',
+        'grouping_name',
         'password'
     ];
 

@@ -21,7 +21,19 @@ class RoleController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            
+        ]);
+    
+        $roles = role::firstOrCreate([
+            'name' => $validated['name'],
+        ]);
+            
+        return response()->json([
+            'message' => $roles->wasRecentlyCreated ? 'Role created successfully!' : 'Role already exists!',
+            'grouping' => $roles
+        ], 201);
     }
 
     /**

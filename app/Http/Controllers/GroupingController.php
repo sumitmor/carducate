@@ -21,22 +21,20 @@ class GroupingController extends Controller
      */
     public function store(Request $request)
     {
-        {
-            $validated = $request->validate([
-                'grouping_name' => 'required|string|max:255',
-                'password' => 'required|string|max:255'
-            ]);
+        $validated = $request->validate([
+            'grouping_name' => 'required|string|max:255',
+            'password' => 'required|string|max:255'
+        ]);
     
-            $grouping = Grouping::firstOrCreate([
-                'grouping_name' => $validated['grouping_name'],
-                'password' => $validated['password'],
-            ]);
+        $grouping = Grouping::firstOrCreate([
+            'grouping_name' => $validated['grouping_name'],
+            'password' => $validated['password'],
+        ]);
             
-            return response()->json([
-                'message' => $grouping->wasRecentlyCreated ? 'Grouping created successfully!' : 'Grouping already exists!',
-                'grouping' => $grouping
-            ], 201);
-        }
+        return response()->json([
+            'message' => $grouping->wasRecentlyCreated ? 'Grouping created successfully!' : 'Grouping already exists!',
+            'grouping' => $grouping
+        ], 201);
     }
 
     /**
