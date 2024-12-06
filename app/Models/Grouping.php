@@ -10,6 +10,11 @@ class Grouping extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'grouping_password',
+        'password'
+    ];
+
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(Userinfo::class);

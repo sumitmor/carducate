@@ -23,7 +23,20 @@ class FaqController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'question' => 'required|string|max:255',
+            'answer' => 'required|string|max:255'
+        ]);
+
+        $faq = Faq::firstOrCreate([
+            'question' => $validated['question'],
+            'answer' => $validated['answer'],
+        ]);
+        
+        return response()->json([
+            'message' => $faq->wasRecentlyCreated ? 'Faq created successfully!' : 'Faq already exists!',
+            'faq' => $faq
+        ], 201);
     }
 
     /**
