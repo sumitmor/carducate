@@ -60,7 +60,7 @@ Route::apiResource('stack', StackController::class)->middleware('auth:sanctum');
 // card routes
 Route::apiResource('card.stack', CardStackController::class);
 Route::apiResource('card.course', CardCourseController::class);
-Route::apiResource('card', CardController::class)->middleware('auth:sanctum');;
+Route::apiResource('card', CardController::class)->middleware('auth:sanctum');
 // category routes
 Route::apiResource('category.cards', CategoryCardsController::class);
 Route::apiResource('category', CategoryController::class);
