@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Auth; // Für Auth
 use App\Models\Course;
+use App\Models\Userinfo;
 use Illuminate\Http\Request;
 
 class CourseController extends Controller
@@ -12,8 +14,8 @@ class CourseController extends Controller
      */
     public function index()
     {
-        $courses = Course::all();
-        return $courses;
+        $currentUser = Userinfo::find(Auth::user()->id);
+        return $currentUser->courses()->withPivot('userinfo_id')->get();
     }
 
     /**
@@ -21,7 +23,25 @@ class CourseController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $currentUser = Userinfo::find(Auth::user()->id);
+
+        $validated = $request->validate([
+            'course_name' => 'required|string|max:255',
+            'visible' => 'required|boolean'
+        ]);
+
+        $course = Course::firstOrCreate([
+            'course_name' => $validated['course_name'],
+            'visible' => $validated['visible'],
+            'creator_id' => $currentUser->id
+        ]);
+
+        $currentUser->courses()->syncWithoutDetaching($course);
+        
+        return response()->json([
+            'message' => $course->wasRecentlyCreated ? 'Course created successfully!' : 'Course already exists!',
+            'course' => $course
+        ], 201);
     }
 
     /**
@@ -29,8 +49,8 @@ class CourseController extends Controller
      */
     public function show(string $id)
     {
-        $course = Course::find($id);
-        return $course;
+        $currentUser = Userinfo::find(Auth::user()->id);
+        return $currentUser->courses()->withPivot('userinfo_id')->get()->find($id);
     }
 
     /**

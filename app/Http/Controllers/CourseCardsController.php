@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth; // Für Auth
 use App\Models\Course;
+use App\Models\Userinfo;
 
 class CourseCardsController extends Controller
 {
@@ -12,8 +14,13 @@ class CourseCardsController extends Controller
      */
     public function index(string $course_id)
     {
-        $course = Course::find($course_id);
-        return $course->cards()->get();
+        $currentUser = Userinfo::find(Auth::user()->id);
+        $course = $currentUser->courses()->withPivot('userinfo_id')->get()->find($course_id);
+
+        if ($course != null) {
+            return $course->cards()->get();
+        }
+        return response()->json(['message' => 'forbidden: course not found for this user'], 200);
     }
 
     /**

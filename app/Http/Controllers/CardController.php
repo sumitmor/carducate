@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Auth; // Für Auth
 use App\Models\Card;
+use App\Models\Stack;
+use App\Models\Course;
+use App\Models\Userinfo;
 use Illuminate\Http\Request;
 
 class CardController extends Controller
@@ -21,7 +25,39 @@ class CardController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $currentUser = Userinfo::find(Auth::user()->id);
+        $stack = Stack::find($request['stack_id']);
+        
+        if ($stack != null) {
+            $course = $stack->course()->first();
+
+            if ($course->creator_id != $currentUser->id) {
+                return response()->json([
+                    'message' => "Can't create card, no stack with id {$request['stack_id']} found for this user"
+                ], 200);
+            }
+            
+            $validated = $request->validate([
+                'question' => 'required|string|max:255',
+                'answer' => 'required|string|max:512',
+                'stack_id' => 'required|numeric',
+            ]);
+
+            $card = Card::firstOrCreate([
+                'question' => $validated['question'],
+                'answer' => $validated['answer'],
+                'stack_id' => $validated['stack_id'],
+            ]);
+            
+            return response()->json([
+                'message' => $card->wasRecentlyCreated ? 'Card created successfully!' : 'Card already exists!',
+                'card' => $card
+            ], 201);
+        }
+        
+        return response()->json([
+            'message' => "Can't create card, no stack with id {$request['stack_id']} found for this user"
+        ], 200);
     }
 
     /**

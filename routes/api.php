@@ -38,49 +38,41 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::get('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 Route::get('/login', [AuthController::class, 'login'])->name('login');
 
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-// card routes
-Route::apiResource('card.stack', CardStackController::class);
-Route::apiResource('card.course', CardCourseController::class);
-Route::apiResource('card', CardController::class);
-
-// course routes
-Route::apiResource('course.stacks', CourseStacksController::class);
-Route::apiResource('course.cards', CourseCardsController::class);
-Route::apiResource('course', CourseController::class);
-
-// faq routes
-Route::apiResource('faq', FaqController::class);
-
 // grouping routes
 Route::apiResource('grouping.users', GroupingUsersController::class);
 Route::apiResource('grouping.courses', GroupingCoursesController::class);
 Route::apiResource('grouping', GroupingController::class);
-
-// role routes
-Route::apiResource('role.users', RoleUsersController::class);
-Route::apiResource('role', RoleController::class);
-
+// course routes
+Route::apiResource('course.stacks', CourseStacksController::class)->middleware('auth:sanctum');
+Route::apiResource('course.cards', CourseCardsController::class)->middleware('auth:sanctum');
+Route::apiResource('course', CourseController::class)->middleware('auth:sanctum');
 // stack routes
 Route::apiResource('stack.cards', StackCardsController::class);
 Route::apiResource('stack.course', StackCourseController::class);
-Route::apiResource('stack', StackController::class);
-
+Route::apiResource('stack', StackController::class)->middleware('auth:sanctum');
+// card routes
+Route::apiResource('card.stack', CardStackController::class);
+Route::apiResource('card.course', CardCourseController::class);
+Route::apiResource('card', CardController::class)->middleware('auth:sanctum');;
+// category routes
+Route::apiResource('category.cards', CategoryCardsController::class);
+Route::apiResource('category', CategoryController::class);
+// userinfo routes
+Route::apiResource('userinfo.user', UserinfoUserController::class);
+Route::apiResource('userinfo', UserinfoController::class);
+// role routes
+Route::apiResource('role.users', RoleUsersController::class);
+Route::apiResource('role', RoleController::class);
 // ticket routes
 Route::apiResource('ticket.sender', TicketSenderController::class);
 Route::apiResource('ticket.receiver', TicketReceiverController::class);
 Route::apiResource('ticket', TicketController::class);
-
-// userinfo routes
-Route::apiResource('userinfo.user', UserinfoUserController::class);
-Route::apiResource('userinfo', UserinfoController::class);
-
-// category routes
-Route::post('category', [CategoryController::class, 'store']);
-Route::apiResource('category.cards', CategoryCardsController::class);
-Route::apiResource('category', CategoryController::class);
+// faq routes
+Route::apiResource('faq', FaqController::class);

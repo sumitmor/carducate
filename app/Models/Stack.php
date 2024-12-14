@@ -11,6 +11,11 @@ class Stack extends Model
 {
     use HasFactory;
 
+    protected $fillable = [
+        'stack_name',
+        'course_id'
+    ];
+
     public function cards(): HasMany
     {
         return $this->hasMany(Card::class);

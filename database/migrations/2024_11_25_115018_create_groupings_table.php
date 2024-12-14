@@ -18,6 +18,8 @@ return new class extends Migration
             //Custom Attributes
             $table->string('grouping_name', 50);
             $table->string('password', 50);
+            $table->BigInteger('creator_id')->unsigned();
+            $table->foreign('creator_id')->references('id')->on('userinfos')->onDelete('cascade');
         });
 
         Schema::create('grouping_userinfo', function (Blueprint $table) {

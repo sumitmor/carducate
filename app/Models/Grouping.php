@@ -20,6 +20,11 @@ class Grouping extends Model
         return $this->belongsToMany(Userinfo::class);
     }
 
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(Userinfo::class);
+    }
+
     public function courses(): BelongsToMany
     {
         return $this->belongsToMany(Course::class);

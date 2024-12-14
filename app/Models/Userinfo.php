@@ -29,9 +29,19 @@ class Userinfo extends Model
         return $this->belongsToMany(Grouping::class);
     }
 
+    public function createdGroupings(): HasMany
+    {
+        return $this->hasMany(Course::class);
+    }
+
     public function courses(): BelongsToMany
     {
         return $this->belongsToMany(Course::class);
+    }
+
+    public function createdCourses(): HasMany
+    {
+        return $this->hasMany(Course::class);
     }
 
     public function tickets(): HasMany

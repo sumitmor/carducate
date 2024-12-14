@@ -18,6 +18,8 @@ return new class extends Migration
             //Custom Attributes
             $table->string('course_name', 50);
             $table->boolean('visible');
+            $table->BigInteger('creator_id')->unsigned();
+            $table->foreign('creator_id')->references('id')->on('userinfos')->onDelete('cascade');
         });
 
         Schema::create('course_grouping', function (Blueprint $table) {

@@ -15,7 +15,6 @@ class Card extends Model
     protected $fillable = [
         'question',
         'answer',
-        'category',
         'stack_id'
     ];
 

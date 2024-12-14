@@ -5,12 +5,19 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\hasManyThrough;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Course extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'course_name',
+        'visible',
+        'creator_id'
+    ];
     
     public function stacks(): HasMany
     {
@@ -20,6 +27,11 @@ class Course extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(Userinfo::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(Userinfo::class);
     }
 
     public function groups(): BelongsToMany
