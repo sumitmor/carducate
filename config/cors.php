@@ -19,7 +19,7 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['http://127.0.0.1:' . env('REACT_APPLICATION_PORT', 3000), 'http://192.168.64.42:' . env('REACT_APPLICATION_PORT', 3000)],
+    'allowed_origins' => ['http://localhost:' . env('REACT_APPLICATION_PORT', 3000), 'http://127.0.0.1:' . env('REACT_APPLICATION_PORT', 3000), 'http://192.168.64.42:' . env('REACT_APPLICATION_PORT', 3000)],
 
     'allowed_origins_patterns' => [],
 
