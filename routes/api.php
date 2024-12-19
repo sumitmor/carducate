@@ -66,7 +66,7 @@ Route::apiResource('category.cards', CategoryCardsController::class);
 Route::apiResource('category', CategoryController::class);
 // userinfo routes
 Route::apiResource('userinfo.user', UserinfoUserController::class);
-Route::apiResource('userinfo', UserinfoController::class);
+Route::middleware('auth:sanctum')->apiResource('userinfo', UserinfoController::class);
 // role routes
 Route::apiResource('role.users', RoleUsersController::class);
 Route::apiResource('role', RoleController::class);

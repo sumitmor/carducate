@@ -48,4 +48,9 @@ class Userinfo extends Model
     {
         return $this->hasMany(Ticket::class);
     }
+
+    public static function getUserinfo($user): ?Userinfo
+    {
+        return Userinfo::where('id', $user->id)->first();
+    }
 }

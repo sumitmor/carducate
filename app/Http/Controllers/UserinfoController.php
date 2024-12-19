@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Models\Userinfo;
 use Illuminate\Http\Request;
 
@@ -12,8 +13,13 @@ class UserinfoController extends Controller
      */
     public function index()
     {
-        $userinfos = Userinfo::all();
-        return $userinfos;
+        $user =  auth('sanctum')->user();
+        $userinfo = UserInfo::getUserinfo($user);
+        $userinfo->load(['roles']);
+        return response()->json([
+            'user' => $user,
+            'userinfo' => $userinfo,
+        ]);
     }
 
     /**
