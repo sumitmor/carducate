@@ -74,7 +74,20 @@ class CardController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $currentUser = Userinfo::find(Auth::user()->id);
+        $resource = Card::find($id);
+
+        if ($resource && ($resource->course()->first()->creator()->first() == $currentUser)) {
+            $validated = $request->validate([
+                'question' => 'required|string|max:255',
+                'answer' => 'required|string|max:255',
+            ]);
+
+            $resource->update($validated);
+            return response()->json(['message' => 'Card updated successfully'], 200);
+        }
+
+        return response()->json(['message' => 'Card not found'], 404);
     }
 
     /**
@@ -82,6 +95,14 @@ class CardController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $currentUser = Userinfo::find(Auth::user()->id);
+        $resource = Card::find($id);
+
+        if ($resource && ($resource->course()->first()->creator()->first() == $currentUser)) {
+            $resource->delete();
+            return response()->json(['message' => 'Card deleted successfully'], 200);
+        }
+
+        return response()->json(['message' => 'Card not found'], 404);
     }
 }

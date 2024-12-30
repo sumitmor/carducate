@@ -58,7 +58,19 @@ class CourseController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $currentUser = Userinfo::find(Auth::user()->id);
+        $resource = $currentUser->courses()->withPivot('userinfo_id')->get()->find($id);
+
+        if ($resource && ($resource->creator()->first() == $currentUser)) {
+            $validated = $request->validate([
+                'course_name' => 'required|string|max:255',
+            ]);
+
+            $resource->update($validated);
+            return response()->json(['message' => 'Course updated successfully'], 200);
+        }
+
+        return response()->json(['message' => 'Course not found'], 404);
     }
 
     /**
@@ -66,6 +78,14 @@ class CourseController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $currentUser = Userinfo::find(Auth::user()->id);
+        $resource = Course::find($id);
+
+        if ($resource && ($resource->creator()->first() == $currentUser)) {
+            $resource->delete();
+            return response()->json(['message' => 'Course deleted successfully'], 200);
+        }
+
+        return response()->json(['message' => 'Course not found'], 404);
     }
 }

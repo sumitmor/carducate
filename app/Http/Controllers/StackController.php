@@ -63,7 +63,19 @@ class StackController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $currentUser = Userinfo::find(Auth::user()->id);
+        $resource = Stack::find($id);
+
+        if ($resource && ($resource->course()->first()->creator()->first() == $currentUser)) {
+            $validated = $request->validate([
+                'stack_name' => 'required|string|max:255',
+            ]);
+
+            $resource->update($validated);
+            return response()->json(['message' => 'Stack updated successfully'], 200);
+        }
+
+        return response()->json(['message' => 'Stack not found'], 404);
     }
 
     /**
@@ -71,6 +83,14 @@ class StackController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $currentUser = Userinfo::find(Auth::user()->id);
+        $resource = Stack::find($id);
+
+        if ($resource && ($resource->course()->first()->creator()->first() == $currentUser)) {
+            $resource->delete();
+            return response()->json(['message' => 'Stack deleted successfully'], 200);
+        }
+
+        return response()->json(['message' => 'Stack not found'], 404);
     }
 }
