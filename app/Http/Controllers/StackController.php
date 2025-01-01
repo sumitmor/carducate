@@ -34,7 +34,7 @@ class StackController extends Controller
         }
 
         $validated = $request->validate([
-            'stack_name' => 'required|string|max:255',
+            'stack_name' => 'required|string|max:50',
             'course_id' => 'required|numeric',
         ]);
 
@@ -68,7 +68,7 @@ class StackController extends Controller
 
         if ($resource && ($resource->course()->first()->creator()->first() == $currentUser)) {
             $validated = $request->validate([
-                'stack_name' => 'required|string|max:255',
+                'stack_name' => 'required|string|max:50',
             ]);
 
             $resource->update($validated);

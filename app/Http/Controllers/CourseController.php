@@ -26,7 +26,7 @@ class CourseController extends Controller
         $currentUser = Userinfo::find(Auth::user()->id);
 
         $validated = $request->validate([
-            'course_name' => 'required|string|max:255',
+            'course_name' => 'required|string|max:50',
             'visible' => 'required|boolean'
         ]);
 
@@ -63,7 +63,7 @@ class CourseController extends Controller
 
         if ($resource && ($resource->creator()->first() == $currentUser)) {
             $validated = $request->validate([
-                'course_name' => 'required|string|max:255',
+                'course_name' => 'required|string|max:50',
             ]);
 
             $resource->update($validated);

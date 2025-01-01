@@ -12,9 +12,7 @@ class FaqController extends Controller
      */
     public function index()
     {
-        // Holt Elemente einer Klasse aus der Datenbank
         $faqs = Faq::all();
-        // Erzeuge die entsprechende Antwort und sende sie zurück
         return $faqs;
     }
 
@@ -23,20 +21,7 @@ class FaqController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'question' => 'required|string|max:255',
-            'answer' => 'required|string|max:255'
-        ]);
-
-        $faq = Faq::firstOrCreate([
-            'question' => $validated['question'],
-            'answer' => $validated['answer'],
-        ]);
-        
-        return response()->json([
-            'message' => $faq->wasRecentlyCreated ? 'Faq created successfully!' : 'Faq already exists!',
-            'faq' => $faq
-        ], 201);
+        //
     }
 
     /**
@@ -44,9 +29,7 @@ class FaqController extends Controller
      */
     public function show(string $id)
     {
-        // Holt Elemente einer Klasse aus der Datenbank
         $faq = Faq::find($id);
-        // Erzeuge die entsprechende Antwort und sende sie zurück
         return $faq;
     }
 

@@ -9,6 +9,7 @@ use App\Http\Controllers\CourseCardsController;
 use App\Http\Controllers\CourseController;
 
 use App\Http\Controllers\FaqController;
+use App\Http\Controllers\FaqAdminController;
 
 use App\Http\Controllers\GroupingController;
 use App\Http\Controllers\GroupingUsersController;
@@ -65,8 +66,8 @@ Route::apiResource('card', CardController::class)->middleware('auth:sanctum');
 Route::apiResource('category.cards', CategoryCardsController::class);
 Route::apiResource('category', CategoryController::class);
 // userinfo routes
-Route::apiResource('userinfo.user', UserinfoUserController::class);
-Route::middleware('auth:sanctum')->apiResource('userinfo', UserinfoController::class);
+Route::apiResource('userinfo.user', UserinfoUserController::class)->middleware('auth:sanctum');
+Route::apiResource('userinfo', UserinfoController::class)->middleware('auth:sanctum');
 // role routes
 Route::apiResource('role.users', RoleUsersController::class);
 Route::apiResource('role', RoleController::class);
@@ -76,3 +77,4 @@ Route::apiResource('ticket.receiver', TicketReceiverController::class);
 Route::apiResource('ticket', TicketController::class);
 // faq routes
 Route::apiResource('faq', FaqController::class);
+Route::apiResource('faqAdmin', FaqAdminController::class)->middleware('auth:sanctum');

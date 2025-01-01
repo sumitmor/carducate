@@ -39,7 +39,7 @@ class CardController extends Controller
             
             $validated = $request->validate([
                 'question' => 'required|string|max:255',
-                'answer' => 'required|string|max:512',
+                'answer' => 'required|string|max:1024',
                 'stack_id' => 'required|numeric',
             ]);
 
@@ -80,7 +80,7 @@ class CardController extends Controller
         if ($resource && ($resource->course()->first()->creator()->first() == $currentUser)) {
             $validated = $request->validate([
                 'question' => 'required|string|max:255',
-                'answer' => 'required|string|max:255',
+                'answer' => 'required|string|max:1024',
             ]);
 
             $resource->update($validated);
