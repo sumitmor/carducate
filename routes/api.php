@@ -32,6 +32,8 @@ use App\Http\Controllers\UserinfoUserController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CategoryCardsController;
 
+use App\Http\Controllers\LearnprogressController;
+
 use App\Http\Controllers\AuthController;
 
 use Illuminate\Http\Request;
@@ -78,3 +80,5 @@ Route::apiResource('ticket', TicketController::class);
 // faq routes
 Route::apiResource('faq', FaqController::class);
 Route::apiResource('faqAdmin', FaqAdminController::class)->middleware('auth:sanctum');
+// learnprogress routes
+Route::apiResource('learnprogress', LearnprogressController::class)->middleware('auth:sanctum');

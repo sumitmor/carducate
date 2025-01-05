@@ -7,6 +7,7 @@ use App\Models\Card;
 use App\Models\Stack;
 use App\Models\Course;
 use App\Models\Userinfo;
+use App\Models\Learnprogress;
 use Illuminate\Http\Request;
 
 class CardController extends Controller
@@ -48,6 +49,11 @@ class CardController extends Controller
                 'answer' => $validated['answer'],
                 'stack_id' => $validated['stack_id'],
             ]);
+
+            $progress = Learnprogress::firstOrCreate([
+                'userinfo_id' => $currentUser->id,
+                'card_id' => $card->id
+            ]);
             
             return response()->json([
                 'message' => $card->wasRecentlyCreated ? 'Card created successfully!' : 'Card already exists!',
@@ -81,6 +87,11 @@ class CardController extends Controller
             $validated = $request->validate([
                 'question' => 'required|string|max:255',
                 'answer' => 'required|string|max:1024',
+            ]);
+
+            $progress = Learnprogress::firstOrCreate([
+                'userinfo_id' => $currentUser->id,
+                'card_id' => $resource->id
             ]);
 
             $resource->update($validated);

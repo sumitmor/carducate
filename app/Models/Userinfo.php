@@ -53,4 +53,9 @@ class Userinfo extends Model
     {
         return Userinfo::where('id', $user->id)->first();
     }
+
+    public function learnprogresses(): HasMany
+    {
+        return $this->hasMany(Learnprogress::class);
+    }
 }
