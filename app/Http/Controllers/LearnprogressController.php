@@ -57,14 +57,15 @@ class LearnprogressController extends Controller
         $currentUser = Userinfo::find(Auth::user()->id);
 
         $validated = $request->validate([
-            'repetitions' => 'required|numeric|min:0|max:5'
+            'answerCorrect' => 'required|boolean'
         ]);
 
-        $progress = Learnprogress::updateOrCreate(
-            ['userinfo_id' => $currentUser->id,
-             'card_id' => $id],
-            ['repetitions' => $validated['repetitions']
-        ]);
+        $progress = Learnprogress::firstOrCreate(['userinfo_id'=>$currentUser->id, 'card_id'=>$id]);
+        
+        $progress->repetitions = $validated['answerCorrect'] ? $progress->repetitions + 1 : 0;
+        if ($progress->repetitions > 5) $progress->repetitions = 5;
+
+        $progress->save();
 
         return response()->json([
             'message' => $progress->wasRecentlyCreated ? 'Learnprogress created successfully!' : 'Learnprogress updated successfully!',
