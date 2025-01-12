@@ -30,7 +30,7 @@ class AuthController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
         //eintrag des neuen users in der userinfos erstellen
-        $roleBenutzer = Role::find(4);
+        $roleBenutzer = Role::find(2);
         $userinfo = Userinfo::create([
             'id' => $user->id
         ]);
