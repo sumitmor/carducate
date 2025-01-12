@@ -40,6 +40,7 @@ class AuthController extends Controller
         return response()->json([
             'access_token' => $token,
             'token_type' => 'Bearer',
+            'uid' => $user->id,
             'roles' => UserInfo::getUserinfo($user)->roles()->pluck('name')
             ,
         ]);
@@ -61,6 +62,7 @@ class AuthController extends Controller
         return response()->json([
             'access_token' => $token,
             'token_type' => 'Bearer',
+            'uid' => $user->id,
             'roles' => UserInfo::getUserinfo($user)->roles()->pluck('name')
             ,
         ]);

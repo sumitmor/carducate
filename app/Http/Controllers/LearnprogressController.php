@@ -92,13 +92,14 @@ class LearnprogressController extends Controller
         // check progress for one card if id was set in url
         if ($cardId) {
             return response()->json([
+                'card' => $cardId,
                 'progress' => $this->calcCardProgress($cardId)
             ], 200);
         }
 
         //check for all cards
         $courses = $currentUser->courses()->get();
-        if (sizeof($courses) == 0) return response()->json(['message' => 'No cards found'], 404);
+        if (sizeof($courses) == 0) return response()->json(['message' => 'No cards found'], 200);
         foreach ($courses as &$course) {
             $courseCards = $course->cards()->get();
             $sumProgress += $this->calcCardsProgress($courseCards);
@@ -117,9 +118,10 @@ class LearnprogressController extends Controller
         if ($stackId) {
             $stack = Stack::find($stackId);
             $stackCards = $stack->cards()->get();
-            if (sizeof($stackCards) == 0) return response()->json(['message' => 'No cards found'], 404);
+            if (sizeof($stackCards) == 0) return response()->json(['message' => 'No cards found'], 200);
 
             return response()->json([
+                'stack' => $stackId,
                 'progress' => $this->calcCardsProgress($stackCards)
             ], 200);
         }
@@ -145,9 +147,10 @@ class LearnprogressController extends Controller
         if ($courseId) {
             $course = Course::find($courseId);
             $courseCards = $course->cards()->get();
-            if (sizeof($courseCards) == 0) return response()->json(['message' => 'No cards found'], 404);
+            if (sizeof($courseCards) == 0) return response()->json(['message' => 'No cards found'], 200);
 
             return response()->json([
+                'course' => $courseId,
                 'progress' => $this->calcCardsProgress($courseCards)
             ], 200);
         }
