@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth; // Für Auth
 use App\Models\Userinfo;
+use App\Models\Course;
 use App\Models\Learnprogress;
 
 class LearnprogressController extends Controller
