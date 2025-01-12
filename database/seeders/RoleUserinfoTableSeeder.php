@@ -14,6 +14,7 @@ class RoleUserinfoTableSeeder extends Seeder
      */
     public function run(): void
     {
+        /*
         $userinfos = Userinfo::all();
         $roles = Role::all()->except(1);
 
@@ -24,8 +25,21 @@ class RoleUserinfoTableSeeder extends Seeder
             // roles zuweisen
             $userinfo->roles()->syncWithoutDetaching($randomRole);
         }
+        */
         
-        //assign admin role to dummy admin user
-        Userinfo::find(11)->roles()->syncWithoutDetaching(Role::find(1));
+        /*
+            1: Admin
+            2: Lehrer
+            3: Schüler
+            4: Benutzer
+        */
+        //Admin: alle rollen
+        Userinfo::find(1)->roles()->sync([1, 2, 3, 4]);
+        //Lehrer
+        Userinfo::find(2)->roles()->sync([2, 3, 4]);
+        //schüler
+        Userinfo::find(3)->roles()->sync([3, 4]);
+        //benutzer
+        Userinfo::find(4)->roles()->sync([4]);
     }
 }

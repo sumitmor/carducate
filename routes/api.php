@@ -8,6 +8,8 @@ use App\Http\Controllers\CourseStacksController;
 use App\Http\Controllers\CourseCardsController;
 use App\Http\Controllers\CourseController;
 
+use App\Http\Controllers\CoursePublicController;
+
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\FaqAdminController;
 
@@ -56,6 +58,9 @@ Route::apiResource('grouping', GroupingController::class);
 Route::apiResource('course.stacks', CourseStacksController::class)->middleware('auth:sanctum');
 Route::apiResource('course.cards', CourseCardsController::class)->middleware('auth:sanctum');
 Route::apiResource('course', CourseController::class)->middleware('auth:sanctum');
+// public courses routes
+Route::get('coursepublic/joined', [CoursePublicController::class, 'joined'])->middleware('auth:sanctum');
+Route::apiResource('coursepublic', CoursePublicController::class)->middleware('auth:sanctum');
 // stack routes
 Route::apiResource('stack.cards', StackCardsController::class);
 Route::apiResource('stack.course', StackCourseController::class);
@@ -82,3 +87,6 @@ Route::apiResource('faq', FaqController::class);
 Route::apiResource('faqAdmin', FaqAdminController::class)->middleware('auth:sanctum');
 // learnprogress routes
 Route::apiResource('learnprogress', LearnprogressController::class)->middleware('auth:sanctum');
+Route::get('/progress/card/{id?}', [LearnprogressController::class, 'cardProgress'])->middleware('auth:sanctum');
+Route::get('/progress/stack/{id?}', [LearnprogressController::class, 'stackProgress'])->middleware('auth:sanctum');
+Route::get('/progress/course/{id?}', [LearnprogressController::class, 'courseProgress'])->middleware('auth:sanctum');

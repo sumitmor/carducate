@@ -80,4 +80,102 @@ class LearnprogressController extends Controller
     {
         //
     }
+
+
+    // custom functions to receive progress for various collections
+
+    public function cardProgress($cardId = null) {
+        $currentUser = Userinfo::find(Auth::user()->id);
+        $sumProgress = 0;
+
+        // check progress for one card if id was set in url
+        if ($cardId) {
+            return response()->json([
+                'progress' => $this->calcCardProgress($cardId)
+            ], 200);
+        }
+
+        //check for all cards
+        $courses = $currentUser->courses()->get();
+        if (sizeof($courses) == 0) return response()->json(['message' => 'No cards found'], 404);
+        foreach ($courses as &$course) {
+            $courseCards = $course->cards()->get();
+            $sumProgress += $this->calcCardsProgress($courseCards);
+        }
+
+        return response()->json([
+            'progress' => $sumProgress/sizeof($courses)
+        ], 200);
+    }
+
+    public function stackProgress($stackId = null) {
+        $currentUser = Userinfo::find(Auth::user()->id);
+        $sumProgress = 0;
+
+        // check progress for one stack if id was set in url
+        if ($stackId) {
+            $stack = Stack::find($stackId);
+            $stackCards = $stack->cards()->get();
+            if (sizeof($stackCards) == 0) return response()->json(['message' => 'No cards found'], 404);
+
+            return response()->json([
+                'progress' => $this->calcCardsProgress($stackCards)
+            ], 200);
+        }
+
+        // check for all stacks
+        $stacks = $currentUser->stacks()->get();
+        foreach ($stacks as &$stack) {
+            $stackCards = $stack->cards()->get();
+            $sumProgress += $this->calcCardsProgress($stackCards);
+        }
+        return response()->json([
+            'progress' => $sumProgress/sizeof($stacks)
+        ], 200);
+
+        return $stacks;
+    }
+
+    public function courseProgress($courseId = null) {
+        $currentUser = Userinfo::find(Auth::user()->id);
+        $sumProgress = 0;
+
+        // check progress for one course if id was set in url
+        if ($courseId) {
+            $course = Course::find($courseId);
+            $courseCards = $course->cards()->get();
+            if (sizeof($courseCards) == 0) return response()->json(['message' => 'No cards found'], 404);
+
+            return response()->json([
+                'progress' => $this->calcCardsProgress($courseCards)
+            ], 200);
+        }
+
+        // check for all courses
+        $courses = $currentUser->courses()->get();
+        foreach ($courses as &$course) {
+            $courseCards = $course->cards()->get();
+            $sumProgress += $this->calcCardsProgress($courseCards);
+        }
+        return response()->json([
+            'progress' => $sumProgress/sizeof($courses)
+        ], 200);
+    }
+
+    private function calcCardProgress($cardId) {
+        $currentUser = Userinfo::find(Auth::user()->id);
+        $progressExists = $currentUser->learnprogresses()->get()->where('card_id', $cardId)->first();
+        if ($progressExists) {
+            return ($progressExists->repetitions)/5;
+        }
+        return 0;
+    }
+
+    private function calcCardsProgress($cardsArr) {
+        $sumProgress = 0;
+        foreach ($cardsArr as &$card) {
+            $sumProgress += $this->calcCardProgress($card->id);
+        }
+        return $sumProgress/sizeof($cardsArr);
+    }
 }
