@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth; // Für Auth
 use App\Models\Userinfo;
 use App\Models\Course;
+use App\Models\Stack;
+use App\Models\Card;
 use App\Models\Learnprogress;
 
 class LearnprogressController extends Controller
@@ -133,14 +135,14 @@ class LearnprogressController extends Controller
             $sumProgress += $this->calcCardsProgress($stackCards);
         }
         return response()->json([
-            'progress' => $sumProgress/sizeof($stacks)
+            'progress' => (sizeof($stacks) == 0 ? 0 : $sumProgress/sizeof($stacks))
         ], 200);
 
         return $stacks;
     }
 
-    public function courseProgress($courseId = null) {
-        $currentUser = Userinfo::find(Auth::user()->id);
+    public function courseProgress($courseId = null, $currentUser = null) {
+        if (!$currentUser) $currentUser = Userinfo::find(Auth::user()->id);
         $sumProgress = 0;
 
         // check progress for one course if id was set in url
@@ -162,8 +164,39 @@ class LearnprogressController extends Controller
             $sumProgress += $this->calcCardsProgress($courseCards);
         }
         return response()->json([
-            'progress' => $sumProgress/sizeof($courses)
+            'progress' => (sizeof($courses) == 0 ? 0 : $sumProgress/sizeof($courses))
         ], 200);
+    }
+
+
+    public function stackProgressInternal($stackId) {
+        $sumProgress = 0;
+        
+        $stack = Stack::find($stackId);
+        if (!$stack) return 0;
+        $stackCards = $stack->cards()->get();
+        if (sizeof($stackCards) == 0) return 0;
+        
+        return $this->calcCardsProgress($stackCards);
+    }
+    
+    public function courseProgressInternal($courseId) {
+        $sumProgress = 0;
+        
+        $course = Course::find($courseId);
+        if (!$course) return 0;
+        $courseCards = $course->cards()->get();
+        if (sizeof($courseCards) == 0) return 0;
+        
+        return $this->calcCardsProgress($courseCards);
+    }
+
+    private function calcCardsProgress($cardsArr) {
+        $sumProgress = 0;
+        foreach ($cardsArr as &$card) {
+            $sumProgress += $this->calcCardProgress($card->id);
+        }
+        return (sizeof($cardsArr) == 0 ? 0 : $sumProgress/sizeof($cardsArr));
     }
 
     private function calcCardProgress($cardId) {
@@ -173,13 +206,5 @@ class LearnprogressController extends Controller
             return ($progressExists->repetitions)/5;
         }
         return 0;
-    }
-
-    private function calcCardsProgress($cardsArr) {
-        $sumProgress = 0;
-        foreach ($cardsArr as &$card) {
-            $sumProgress += $this->calcCardProgress($card->id);
-        }
-        return $sumProgress/sizeof($cardsArr);
     }
 }
