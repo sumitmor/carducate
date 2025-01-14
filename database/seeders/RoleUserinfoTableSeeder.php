@@ -21,25 +21,22 @@ class RoleUserinfoTableSeeder extends Seeder
         foreach ($userinfos as $userinfo) {
             // Wähle zufällig 1 bis 3 Roles für userinfo
             $randomRole = $roles->random(rand(1, 2))->pluck('id');
-            
+
             // roles zuweisen
             $userinfo->roles()->syncWithoutDetaching($randomRole);
         }
         */
-        
+
         /*
             1: Admin
             2: Lehrer
             3: Schüler
-            4: Benutzer
         */
         //Admin: alle rollen
-        Userinfo::find(1)->roles()->sync([1, 2, 3, 4]);
+        Userinfo::find(1)->roles()->sync([1, 2, 3]);
         //Lehrer
-        Userinfo::find(2)->roles()->sync([2, 3, 4]);
+        Userinfo::find(2)->roles()->sync([2, 3]);
         //schüler
-        Userinfo::find(3)->roles()->sync([3, 4]);
-        //benutzer
-        Userinfo::find(4)->roles()->sync([4]);
+        Userinfo::find(3)->roles()->sync([3]);
     }
 }
