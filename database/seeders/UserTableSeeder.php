@@ -42,12 +42,5 @@ class UserTableSeeder extends Seeder
             'remember_token' => Str::random(10),
         ]);
 
-        User::factory()->create([
-            'name' => 'benutzer',
-            'email' => 'benutzer@benutzer.de',
-            'email_verified_at' => now(),
-            'password' => Hash::make('benutzerPassword'),
-            'remember_token' => Str::random(10),
-        ]);
     }
 }

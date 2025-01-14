@@ -23,8 +23,5 @@ class RoleTableSeeder extends Seeder
         Role::factory()->create([
             'name' => 'Schüler',
         ]);
-        Role::factory()->create([
-            'name' => 'Benutzer',
-        ]);
     }
 }
