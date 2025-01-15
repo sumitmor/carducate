@@ -20,6 +20,7 @@ return new class extends Migration
             $table->foreign('sender_id')->references('id')->on('userinfos')->onDelete('cascade');
             $table->biginteger('receiver_id')->unsigned()->index();
             $table->foreign('receiver_id')->references('id')->on('userinfos')->onDelete('cascade');
+            $table->integer('conversation_id')->unsigned()->index();
             $table->text('msg');
         });
     }

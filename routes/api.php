@@ -28,6 +28,8 @@ use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketSenderController;
 use App\Http\Controllers\TicketReceiverController;
 
+use App\Http\Controllers\TeacherApplicationController;
+
 use App\Http\Controllers\UserinfoController;
 use App\Http\Controllers\UserinfoUserController;
 
@@ -78,10 +80,14 @@ Route::apiResource('userinfo', UserinfoController::class)->middleware('auth:sanc
 // role routes
 Route::apiResource('role.users', RoleUsersController::class);
 Route::apiResource('role', RoleController::class);
+// teacher application routes
+Route::apiResource('applyteacher', TeacherApplicationController::class)->middleware('auth:sanctum');
 // ticket routes
-Route::apiResource('ticket.sender', TicketSenderController::class);
-Route::apiResource('ticket.receiver', TicketReceiverController::class);
-Route::apiResource('ticket', TicketController::class);
+Route::apiResource('ticket.sender', TicketSenderController::class)->middleware('auth:sanctum');
+Route::apiResource('ticket.receiver', TicketReceiverController::class)->middleware('auth:sanctum');
+Route::apiResource('ticket', TicketController::class)->middleware('auth:sanctum');
+Route::post('/contactAdmin', [TicketController::class, 'contactAdmin'])->middleware('auth:sanctum');
+Route::get('/admintickets', [TicketController::class, 'adminTickets'])->middleware('auth:sanctum');
 // faq routes
 Route::apiResource('faq', FaqController::class);
 Route::apiResource('faqAdmin', FaqAdminController::class)->middleware('auth:sanctum');
