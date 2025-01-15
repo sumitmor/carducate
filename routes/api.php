@@ -54,6 +54,9 @@ Route::get('/user', function (Request $request) {
 Route::apiResource('grouping.users', GroupingUsersController::class);
 Route::apiResource('grouping.courses', GroupingCoursesController::class);
 Route::apiResource('grouping', GroupingController::class);
+Route::delete('/grouping/{grouping}/members/{member}', [GroupingController::class, 'removeMember']);
+Route::post('/grouping/{grouping}/members', [GroupingController::class, 'addMember']);
+
 // course routes
 Route::apiResource('course.stacks', CourseStacksController::class)->middleware('auth:sanctum');
 Route::apiResource('course.cards', CourseCardsController::class)->middleware('auth:sanctum');
@@ -75,6 +78,7 @@ Route::apiResource('category', CategoryController::class);
 // userinfo routes
 Route::apiResource('userinfo.user', UserinfoUserController::class)->middleware('auth:sanctum');
 Route::apiResource('userinfo', UserinfoController::class)->middleware('auth:sanctum');
+Route::get('/search/userinfos', [UserinfoController::class, 'searchUserinfos']);
 // role routes
 Route::apiResource('role.users', RoleUsersController::class);
 Route::apiResource('role', RoleController::class);

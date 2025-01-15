@@ -39,6 +39,48 @@ class GroupingController extends Controller
         ], 201);
     }
 
+    public function addMember(Request $request, $groupingId)
+    {
+        $validated = $request->validate([
+            'member_id' => 'required|exists:userinfos,id', // Überprüfen, ob die member_id in userinfos existiert
+        ]);
+
+        $grouping = Grouping::find($groupingId);
+        if (!$grouping) {
+            return response()->json(['message' => 'Grouping not found'], 404);
+        }
+
+        // Mitglied hinzufügen
+        $grouping->users()->attach($validated['member_id']);
+
+        return response()->json(['message' => 'Member added successfully'], 200);
+    }
+
+    public function removeMember($groupingId, $memberId)
+    {
+        $grouping = Grouping::find($groupingId);
+
+        if (!$grouping) {
+            return response()->json(['message' => 'Grouping not found'], 404);
+        }
+
+        $isMember = \DB::table('grouping_userinfo')
+            ->where('grouping_id', $groupingId)
+            ->where('userinfo_id', $memberId)
+            ->exists();
+
+        if (!$isMember) {
+            return response()->json(['message' => 'Member not found in group'], 404);
+        }
+
+        \DB::table('grouping_userinfo')
+            ->where('grouping_id', $groupingId)
+            ->where('userinfo_id', $memberId)
+            ->delete();
+
+        return response()->json(['message' => 'Member removed successfully'], 200);
+    }
+
     /**
      * Display the specified resource.
      */
