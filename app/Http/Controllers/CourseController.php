@@ -7,6 +7,8 @@ use App\Models\Course;
 use App\Models\Userinfo;
 use Illuminate\Http\Request;
 
+use App\Http\Controllers\LearnprogressController;
+
 class CourseController extends Controller
 {
     /**
@@ -15,7 +17,20 @@ class CourseController extends Controller
     public function index()
     {
         $currentUser = Userinfo::find(Auth::user()->id);
-        return $currentUser->courses()->withPivot('userinfo_id')->get();
+        $courses = $currentUser->courses()->withPivot('userinfo_id')->get();
+
+        $lpc = new LearnprogressController();
+
+        $withProgress = $courses->map(function($c) use ($lpc, $currentUser) {
+            $c->progress = $lpc->courseProgressInternal($c->id, $currentUser);
+            return $c;
+        });
+
+        return $courses;
+        
+        return response()->json([
+            'courses' => $courses
+        ], 201);
     }
 
     /**
@@ -50,7 +65,12 @@ class CourseController extends Controller
     public function show(string $id)
     {
         $currentUser = Userinfo::find(Auth::user()->id);
-        return $currentUser->courses()->withPivot('userinfo_id')->get()->find($id);
+
+        $lpc = new LearnprogressController();
+
+        $course = $currentUser->courses()->withPivot('userinfo_id')->get()->find($id);
+        $course->progress = $lpc->courseProgressInternal($course->id, $currentUser);
+        return $course;
     }
 
     /**
