@@ -22,6 +22,8 @@ class DatabaseSeeder extends Seeder
 
         $this-> call([RoleTableSeeder::class]);
 
+        $this-> call([RoleUserinfoTableSeeder::class]);
+
         $this-> call([FaqTableSeeder::class]);
 
         $this-> call([TicketTableSeeder::class]);
@@ -36,9 +38,7 @@ class DatabaseSeeder extends Seeder
 
         $this-> call([CategoryTableSeeder::class]);
 
-        //Pivot Tables
         $this-> call([GroupingCourseTableSeeder::class]);
-        $this-> call([RoleUserinfoTableSeeder::class]);
         $this-> call([CourseUserinfoTableSeeder::class]);
         $this-> call([GroupingUserinfoTableSeeder::class]);
         $this-> call([CardCategoryTableSeeder::class]);

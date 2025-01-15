@@ -12,8 +12,9 @@ class GroupingController extends Controller
      */
     public function index()
     {
-        $groupings = Grouping::all();
-        return $groupings;
+        $groupings = Grouping::with('creator:id,email')->get();
+
+        return response()->json($groupings, 200);
     }
 
     /**
@@ -23,16 +24,17 @@ class GroupingController extends Controller
     {
         $validated = $request->validate([
             'grouping_name' => 'required|string|max:255',
-            'password' => 'required|string|max:255'
+            'password' => 'required|string|max:255',
         ]);
-    
-        $grouping = Grouping::firstOrCreate([
+
+        $grouping = Grouping::create([
             'grouping_name' => $validated['grouping_name'],
             'password' => $validated['password'],
+            'creator_id' => $request->user()->id, // Ersteller aus der Authentifizierung
         ]);
-            
+
         return response()->json([
-            'message' => $grouping->wasRecentlyCreated ? 'Grouping created successfully!' : 'Grouping already exists!',
+            'message' => 'Grouping created successfully!',
             'grouping' => $grouping
         ], 201);
     }
@@ -40,10 +42,35 @@ class GroupingController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show($id)
     {
         $grouping = Grouping::find($id);
-        return $grouping;
+
+        if (!$grouping) {
+            return response()->json(['message' => 'Grouping not found'], 404);
+        }
+
+        // Hole alle Mitglieder-IDs aus grouping_userinfo
+        $memberUserinfoIds = $grouping->users()->pluck('userinfo_id');
+
+        // Hole die zugehörigen Benutzer-IDs aus der userinfos-Tabelle
+        $memberUserIds = \DB::table('userinfos')
+            ->whereIn('id', $memberUserinfoIds)
+            ->pluck('id');
+
+        // Hole die Mitgliederinformationen aus der users-Tabelle
+        $members = \DB::table('users')
+            ->whereIn('id', $memberUserIds)
+            ->select('id', 'name', 'email', 'created_at', 'updated_at')
+            ->get();
+
+        return response()->json([
+            'id' => $grouping->id,
+            'grouping_name' => $grouping->grouping_name,
+            'password' => $grouping->password,
+            'creator_id' => $grouping->creator_id,
+            'members' => $members, // Zurückgegebene Mitglieder
+        ], 200);
     }
 
     /**
@@ -51,7 +78,23 @@ class GroupingController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $validated = $request->validate([
+            'grouping_name' => 'sometimes|string|max:255',
+            'password' => 'sometimes|string|max:255',
+        ]);
+
+        $grouping = Grouping::find($id);
+
+        if (!$grouping) {
+            return response()->json(['message' => 'Grouping not found.'], 404);
+        }
+
+        $grouping->update($validated);
+
+        return response()->json([
+            'message' => 'Grouping updated successfully!',
+            'grouping' => $grouping
+        ], 200);
     }
 
     /**
@@ -59,6 +102,14 @@ class GroupingController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $grouping = Grouping::find($id);
+
+        if (!$grouping) {
+            return response()->json(['message' => 'Grouping not found.'], 404);
+        }
+
+        $grouping->delete();
+
+        return response()->json(['message' => 'Grouping deleted successfully!'], 200);
     }
 }
