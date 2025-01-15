@@ -22,6 +22,20 @@ class UserinfoController extends Controller
         ]);
     }
 
+    public function searchUserinfos(Request $request)
+    {
+        $query = $request->get('query');
+
+        $userinfos = \DB::table('userinfos')
+            ->join('users', 'userinfos.id', '=', 'users.id')
+            ->where('users.name', 'LIKE', "%{$query}%")
+            ->orWhere('users.email', 'LIKE', "%{$query}%")
+            ->select('userinfos.id as userinfo_id', 'users.id as user_id', 'users.name', 'users.email')
+            ->get();
+
+        return response()->json($userinfos, 200);
+    }
+
     /**
      * Store a newly created resource in storage.
      */
