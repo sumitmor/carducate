@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Grouping extends Model
@@ -17,12 +18,12 @@ class Grouping extends Model
 
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(Userinfo::class);
+        return $this->belongsToMany(Userinfo::class, 'grouping_userinfo', 'grouping_id', 'userinfo_id');
     }
 
     public function creator(): BelongsTo
     {
-        return $this->belongsTo(Userinfo::class);
+        return $this->belongsTo(User::class, 'creator_id');
     }
 
     public function courses(): BelongsToMany

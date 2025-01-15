@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use App\Models\Course;
 use App\Models\Grouping;
@@ -17,12 +16,17 @@ class GroupingCourseTableSeeder extends Seeder
         $courses = Course::all();
         $groupings = Grouping::all();
 
+        if ($courses->isEmpty() || $groupings->isEmpty()) {
+            $this->command->warn('No courses or groupings found. Skipping GroupingCourseTableSeeder.');
+            return;
+        }
+
         foreach ($groupings as $grouping) {
-            // Wähle zufällig 1 bis 3 Courses für grouping
-            $randomCourse = $courses->random(rand(1, 3))->pluck('id');
-            
-            // courses zuweisen
-            $grouping->courses()->syncWithoutDetaching($randomCourse);
+            // Weisen wir jeder Gruppe zufällig 1 bis 3 Kurse zu
+            $randomCourses = $courses->random(rand(1, 3))->pluck('id');
+
+            // Kurse der Gruppe zuweisen
+            $grouping->courses()->syncWithoutDetaching($randomCourses);
         }
     }
 }
