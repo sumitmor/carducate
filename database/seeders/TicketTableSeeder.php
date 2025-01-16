@@ -27,6 +27,7 @@ class TicketTableSeeder extends Seeder
             Ticket::factory()->create([
                 'sender_id' => $ids[0],
                 'receiver_id' => $ids[1],
+                'conversation_id' => 1,
                 'msg' => $faker->text()
             ]);
         }
