@@ -27,7 +27,7 @@ class CourseController extends Controller
         });
 
         return $courses;
-        
+
         return response()->json([
             'courses' => $courses
         ], 201);
@@ -52,7 +52,7 @@ class CourseController extends Controller
         ]);
 
         $currentUser->courses()->syncWithoutDetaching($course);
-        
+
         return response()->json([
             'message' => $course->wasRecentlyCreated ? 'Course created successfully!' : 'Course already exists!',
             'course' => $course
@@ -84,6 +84,7 @@ class CourseController extends Controller
         if ($resource && ($resource->creator()->first() == $currentUser)) {
             $validated = $request->validate([
                 'course_name' => 'required|string|max:50',
+                'visible' => 'boolean'
             ]);
 
             $resource->update($validated);
