@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\hasManyThrough;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Course extends Model
 {
@@ -42,5 +43,15 @@ class Course extends Model
     public function cards(): HasManyThrough
     {
         return $this->hasManyThrough(Card::class, Stack::class);
+    }
+
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(Rating::class);
+    }
+
+    public function userRating(): HasOne
+    {
+        return $this->hasOne(Rating::class)->where('userinfo_id', auth()->id());
     }
 }

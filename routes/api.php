@@ -17,6 +17,7 @@ use App\Http\Controllers\GroupingController;
 use App\Http\Controllers\GroupingUsersController;
 use App\Http\Controllers\GroupingCoursesController;
 
+use App\Http\Controllers\RatingController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\RoleUsersController;
 
@@ -105,3 +106,5 @@ Route::apiResource('learnprogress', LearnprogressController::class)->middleware(
 Route::get('/progress/card/{id?}', [LearnprogressController::class, 'cardProgress'])->middleware('auth:sanctum');
 Route::get('/progress/stack/{id?}', [LearnprogressController::class, 'stackProgress'])->middleware('auth:sanctum');
 Route::get('/progress/course/{id?}', [LearnprogressController::class, 'courseProgress'])->middleware('auth:sanctum');
+
+Route::apiResource('rating', RatingController::class)->middleware('auth:sanctum');

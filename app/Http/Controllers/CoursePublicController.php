@@ -14,7 +14,12 @@ class CoursePublicController extends Controller
      */
     public function index()
     {
-        $coursesPublic = Course::where('visible', '1')->get();
+        $coursesPublic = Course::where('visible', '1')
+            ->with('userRating')
+            ->with('ratings')
+            ->withAvg('ratings', 'rating')
+            ->get();
+
         return $coursesPublic;
     }
 
@@ -32,7 +37,7 @@ class CoursePublicController extends Controller
         ]);
 
         $course = Course::find($validated['course_id']);
-        
+
         if (sizeof($course->toArray()) == 0) return response()->json(['message' => 'Course not found'], 404);
 
         if ($validated['join']) {
@@ -76,6 +81,6 @@ class CoursePublicController extends Controller
     // custom functions
     public function joined() {
         $currentUser = Userinfo::find(Auth::user()->id);
-        return response()->json($currentUser->courses()->where('creator_id', '!=', $currentUser->id)->get(), 200);
+        return response()->json($currentUser->courses()->where('creator_id', '!=', $currentUser->id)->with('userRating')->with('ratings')->withAvg('ratings', 'rating')->get(), 200);
     }
 }
