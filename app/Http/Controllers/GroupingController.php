@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Auth;
 use App\Models\Grouping;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class GroupingController extends Controller
 {
@@ -25,24 +27,59 @@ class GroupingController extends Controller
         $validated = $request->validate([
             'grouping_name' => 'required|string|max:255',
             'password' => 'required|string|max:255',
+            'members' => 'nullable|array', // Optional: Mitglieder hinzufügen
+            'members.*' => 'exists:users,id',
+            'courses' => 'nullable|array', // Optional: Kurse hinzufügen
+            'courses.*' => 'exists:courses,id',
         ]);
 
+        $creatorId = Auth::id();
+
+        Log::info('Creating group:', [
+            'grouping_name' => $validated['grouping_name'],
+            'password' => $validated['password'],
+            'creator_id' => $creatorId,
+        ]);
+
+        // Gruppe erstellen
         $grouping = Grouping::create([
             'grouping_name' => $validated['grouping_name'],
             'password' => $validated['password'],
-            'creator_id' => $request->user()->id, // Ersteller aus der Authentifizierung
+            'creator_id' => $creatorId,
         ]);
 
+        // Mitglieder hinzufügen
+        if (!empty($validated['members'])) {
+            $grouping->users()->attach($validated['members']);
+        }
+
+        // Kurse hinzufügen
+        if (!empty($validated['courses'])) {
+            $grouping->courses()->attach($validated['courses']);
+        }
+
+        // **Aktualisierung der Tabelle `course_userinfo`**
+        if (!empty($validated['members']) && !empty($validated['courses'])) {
+            foreach ($validated['members'] as $memberId) {
+                foreach ($validated['courses'] as $courseId) {
+                    \DB::table('course_userinfo')->updateOrInsert(
+                        ['course_id' => $courseId, 'userinfo_id' => $memberId],
+                        ['created_at' => now(), 'updated_at' => now()]
+                    );
+                }
+            }
+        }
+
         return response()->json([
-            'message' => 'Grouping created successfully!',
-            'grouping' => $grouping
+            'message' => 'Group created successfully!',
+            'grouping' => $grouping->load('users', 'courses'),
         ], 201);
     }
 
     public function addMember(Request $request, $groupingId)
     {
         $validated = $request->validate([
-            'member_id' => 'required|exists:userinfos,id', // Überprüfen, ob die member_id in userinfos existiert
+            'member_id' => 'required|exists:users,id',
         ]);
 
         $grouping = Grouping::find($groupingId);
@@ -50,10 +87,22 @@ class GroupingController extends Controller
             return response()->json(['message' => 'Grouping not found'], 404);
         }
 
-        // Mitglied hinzufügen
+        // Benutzer der Gruppe hinzufügen
         $grouping->users()->attach($validated['member_id']);
 
-        return response()->json(['message' => 'Member added successfully'], 200);
+        // Kurse der Gruppe dem Benutzer zuordnen
+        $courseIds = \DB::table('course_grouping')
+            ->where('grouping_id', $groupingId)
+            ->pluck('course_id');
+
+        foreach ($courseIds as $courseId) {
+            \DB::table('course_userinfo')->updateOrInsert(
+                ['course_id' => $courseId, 'userinfo_id' => $validated['member_id']],
+                ['created_at' => now(), 'updated_at' => now()]
+            );
+        }
+
+        return response()->json(['message' => 'Member added successfully and courses assigned'], 200);
     }
 
     public function removeMember($groupingId, $memberId)
@@ -64,18 +113,17 @@ class GroupingController extends Controller
             return response()->json(['message' => 'Grouping not found'], 404);
         }
 
-        $isMember = \DB::table('grouping_userinfo')
-            ->where('grouping_id', $groupingId)
-            ->where('userinfo_id', $memberId)
-            ->exists();
+        // Benutzer aus der Gruppe entfernen
+        $grouping->users()->detach($memberId);
 
-        if (!$isMember) {
-            return response()->json(['message' => 'Member not found in group'], 404);
-        }
-
-        \DB::table('grouping_userinfo')
+        // Option 1: Zuordnung zu Kursen der Gruppe entfernen
+        $courseIds = \DB::table('course_grouping')
             ->where('grouping_id', $groupingId)
+            ->pluck('course_id');
+
+        \DB::table('course_userinfo')
             ->where('userinfo_id', $memberId)
+            ->whereIn('course_id', $courseIds)
             ->delete();
 
         return response()->json(['message' => 'Member removed successfully'], 200);

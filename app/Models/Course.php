@@ -18,7 +18,7 @@ class Course extends Model
         'visible',
         'creator_id'
     ];
-    
+
     public function stacks(): HasMany
     {
         return $this->hasMany(Stack::class);
@@ -34,9 +34,9 @@ class Course extends Model
         return $this->belongsTo(Userinfo::class);
     }
 
-    public function groups(): BelongsToMany
+    public function groupings()
     {
-        return $this->belongsToMany(Group::class);
+        return $this->belongsToMany(Grouping::class, 'course_grouping', 'course_id', 'grouping_id');
     }
 
     public function cards(): HasManyThrough

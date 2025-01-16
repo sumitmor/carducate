@@ -54,10 +54,15 @@ Route::get('/user', function (Request $request) {
 
 // grouping routes
 Route::apiResource('grouping.users', GroupingUsersController::class);
-Route::apiResource('grouping.courses', GroupingCoursesController::class);
 Route::apiResource('grouping', GroupingController::class);
+Route::post('/grouping', [GroupingController::class, 'store'])->middleware('auth:sanctum');
 Route::delete('/grouping/{grouping}/members/{member}', [GroupingController::class, 'removeMember']);
 Route::post('/grouping/{grouping}/members', [GroupingController::class, 'addMember']);
+
+//grouping_courses
+Route::get('/grouping/{groupingId}/courses', [GroupingCoursesController::class, 'getCourses'])->middleware('auth:sanctum');
+Route::post('/grouping/{groupingId}/assign-courses', [GroupingCoursesController::class, 'assignCourses'])->middleware('auth:sanctum');
+Route::delete('/grouping/{groupingId}/courses/{courseId}', [GroupingCoursesController::class, 'removeCourse'])->middleware('auth:sanctum');
 
 // course routes
 Route::apiResource('course.stacks', CourseStacksController::class)->middleware('auth:sanctum');

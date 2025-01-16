@@ -11,10 +11,7 @@ class Grouping extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'grouping_name',
-        'password'
-    ];
+    protected $fillable = ['grouping_name', 'password', 'creator_id'];
 
     public function users(): BelongsToMany
     {
@@ -28,6 +25,6 @@ class Grouping extends Model
 
     public function courses(): BelongsToMany
     {
-        return $this->belongsToMany(Course::class);
+        return $this->belongsToMany(Course::class, 'course_grouping', 'grouping_id', 'course_id');
     }
 }

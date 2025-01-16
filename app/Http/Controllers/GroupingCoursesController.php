@@ -8,43 +8,58 @@ use App\Models\Grouping;
 class GroupingCoursesController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Alle Kurse einer Gruppe abrufen.
      */
-    public function index(string $grouping_id)
+    public function getCourses($groupingId)
     {
-        $grouping = Grouping::find($grouping_id);
-        return $grouping->courses()->get();
+        $grouping = Grouping::with('courses')->find($groupingId);
+
+        if (!$grouping) {
+            return response()->json(['message' => 'Grouping not found'], 404);
+        }
+
+        return response()->json($grouping->courses, 200);
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Kurse einer Gruppe zuweisen.
      */
-    public function store(Request $request)
+    public function assignCourses(Request $request, $groupingId)
     {
-        //
+        $validated = $request->validate([
+            'course_ids' => 'required|array',
+            'course_ids.*' => 'exists:courses,id', // Überprüfen, ob die IDs existieren
+        ]);
+
+        $grouping = Grouping::find($groupingId);
+
+        if (!$grouping) {
+            return response()->json(['message' => 'Grouping not found'], 404);
+        }
+
+        // Kurse zuweisen (existierende Verknüpfungen werden nicht dupliziert)
+        $grouping->courses()->syncWithoutDetaching($validated['course_ids']);
+
+        // Log zur besseren Nachverfolgbarkeit
+        \Log::info('Courses assigned to grouping', [
+            'grouping_id' => $groupingId,
+            'course_ids' => $validated['course_ids']
+        ]);
+
+        return response()->json(['message' => 'Courses assigned successfully'], 200);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function removeCourse($groupingId, $courseId)
     {
-        //
+        $grouping = Grouping::find($groupingId);
+
+        if (!$grouping) {
+            return response()->json(['message' => 'Grouping not found'], 404);
+        }
+
+        $grouping->courses()->detach($courseId); // Kurs entfernen
+
+        return response()->json(['message' => 'Course removed from group successfully'], 200);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
 }
