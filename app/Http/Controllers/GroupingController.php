@@ -24,6 +24,8 @@ class GroupingController extends Controller
      */
     public function store(Request $request)
     {
+        Log::info('Request Data:', $request->all());
+
         $validated = $request->validate([
             'grouping_name' => 'required|string|max:255',
             'password' => 'required|string|max:255',
@@ -39,6 +41,8 @@ class GroupingController extends Controller
             'grouping_name' => $validated['grouping_name'],
             'password' => $validated['password'],
             'creator_id' => $creatorId,
+            'members' => $validated['members'] ?? [],
+            'courses' => $validated['courses'] ?? [],
         ]);
 
         // Gruppe erstellen
@@ -60,8 +64,8 @@ class GroupingController extends Controller
 
         // **Aktualisierung der Tabelle `course_userinfo`**
         if (!empty($validated['members']) && !empty($validated['courses'])) {
-            foreach ($validated['members'] as $memberId) {
-                foreach ($validated['courses'] as $courseId) {
+            foreach ($validated['courses'] as $courseId) {
+                foreach ($validated['members'] as $memberId) {
                     \DB::table('course_userinfo')->updateOrInsert(
                         ['course_id' => $courseId, 'userinfo_id' => $memberId],
                         ['created_at' => now(), 'updated_at' => now()]
