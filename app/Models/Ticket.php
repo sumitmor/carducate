@@ -14,6 +14,7 @@ class Ticket extends Model
         'sender_id',
         'receiver_id',
         'conversation_id',
+        'status',
         'msg'
     ];
 

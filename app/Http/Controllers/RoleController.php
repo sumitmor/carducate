@@ -26,7 +26,7 @@ class RoleController extends Controller
             
         ]);
     
-        $roles = role::firstOrCreate([
+        $roles = Role::firstOrCreate([
             'name' => $validated['name'],
         ]);
             

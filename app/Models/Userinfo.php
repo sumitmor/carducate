@@ -53,9 +53,13 @@ class Userinfo extends Model
         return $this->hasMany(Course::class);
     }
 
-    public function tickets(): HasMany
+    public function tickets()
     {
-        return $this->hasMany(Ticket::class);
+        return Ticket::query()
+            ->select('tickets.*')
+            ->where('sender_id', $this->id)
+            ->orWhere('receiver_id', $this->id)
+            ->orderBy('updated_at', 'desc');
     }
 
     public static function getUserinfo($user): ?Userinfo

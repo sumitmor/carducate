@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Auth; // Für Auth
 use App\Models\Ticket;
+use App\Models\User;
 use App\Models\Userinfo;
 use Illuminate\Http\Request;
 
@@ -14,8 +15,18 @@ class TicketController extends Controller
      */
     public function index()
     {
-        $tickets = Ticket::all();
-        return $tickets;
+        $currentUser = Userinfo::find(Auth::user()->id);
+        $tickets = $currentUser->tickets()->get();
+
+        $ticketsExtended = $tickets->map(function($ticket) {
+            $ticket->sender = User::find($ticket->sender_id);
+            $ticket->receiver = User::find($ticket->receiver_id);
+
+            unset($ticket->sender_id, $ticket->receiver_id);
+            return $ticket;
+        });
+
+        return $ticketsExtended;
     }
 
     /**
@@ -23,7 +34,32 @@ class TicketController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $currentUser = Userinfo::find(Auth::user()->id);
+
+        $validated = $request->validate([
+            'msg' => 'required|string|max:1024',
+            'receiver_id' => 'required|numeric',
+            'conversation_id' => 'required|numeric',
+        ]);
+    
+        $ticket = Ticket::firstOrCreate([
+            'msg' => $validated['msg'],
+            'sender_id' => $currentUser->id,
+            'receiver_id' => $validated['receiver_id'],
+            'conversation_id' => $validated['conversation_id'],
+            'status' => 'open',
+        ]);
+        
+        $ticket->sender = User::find($ticket->sender_id);
+        $ticket->receiver = User::find($ticket->receiver_id);
+        unset($ticket->sender_id, $ticket->receiver_id);
+
+        return $ticket;
+            
+        return response()->json([
+            'message' => $roles->wasRecentlyCreated ? 'Role created successfully!' : 'Role already exists!',
+            'grouping' => $roles
+        ], 201);
     }
 
     /**
@@ -58,11 +94,20 @@ class TicketController extends Controller
             'msg' => 'required|string|max:1024',
         ]);
 
+        $newConversationId = Ticket::max('conversation_id')+1;
+
         $ticket = Ticket::firstOrCreate([
-            'msg' => $validated['msg'],
             'receiver_id' => 1,
-            'sender_id' => $currentUser->id
+            'sender_id' => $currentUser->id,
+            'msg' => $validated['msg'],
+        ],[
+            'conversation_id' => $newConversationId,
+            'status' => 'open',
         ]);
+
+        $ticket->sender = User::find($ticket->sender_id);
+        $ticket->receiver = User::find($ticket->receiver_id);
+        unset($ticket->sender_id, $ticket->receiver_id);
 
         return response()->json([
             'message' => 'Successfully sent message to admin.',
@@ -78,6 +123,14 @@ class TicketController extends Controller
         if (!$isAdmin) return response()->json(['message' => 'Unauthorized'], 401);
 
         $tickets = Ticket::where('sender_id', 1)->orWhere('receiver_id', 1)->get();
+
+        $ticketsExtended = $tickets->map(function($ticket) {
+            $ticket->sender = User::find($ticket->sender_id);
+            $ticket->receiver = User::find($ticket->receiver_id);
+
+            unset($ticket->sender_id, $ticket->receiver_id);
+            return $ticket;
+        });
 
         return response()->json($tickets, 201);
     }

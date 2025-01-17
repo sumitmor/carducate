@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Role;
+use App\Models\User;
+use App\Models\TeacherApplication;
 
 class RoleUsersController extends Controller
 {
@@ -13,7 +15,15 @@ class RoleUsersController extends Controller
     public function index(string $role_id)
     {
         $role = Role::find($role_id);
-        return $role->users()->get();
+        $users = $role->users()->get();
+
+        $usersExtended = $users->map(function($user) use($role_id) {
+            $user->user = User::find($user->id);
+            if ($role_id == 2) $user->user->application = TeacherApplication::where('applicant_id', $user->id)->first();
+            return $user->user;
+        });
+
+        return $usersExtended;
     }
 
     /**
