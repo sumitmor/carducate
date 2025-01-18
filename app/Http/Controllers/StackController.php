@@ -100,7 +100,7 @@ class StackController extends Controller
 
     public function nRecentlyLearnedStacks(string $nStacks) {
         $currentUser = Userinfo::find(Auth::user()->id);
-        $recentLearnings = Learnprogress::orderBy('updated_at', 'desc')->get();
+        $recentLearnings = Learnprogress::where('userinfo_id', $currentUser->id)->orderBy('updated_at', 'desc')->get();
 
         $lpc = new LearnprogressController();
 
