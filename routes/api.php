@@ -76,6 +76,7 @@ Route::apiResource('coursepublic', CoursePublicController::class)->middleware('a
 Route::apiResource('stack.cards', StackCardsController::class);
 Route::apiResource('stack.course', StackCourseController::class);
 Route::apiResource('stack', StackController::class)->middleware('auth:sanctum');
+Route::get('/nlaststacks/{nStacks}', [StackController::class, 'nRecentlyLearnedStacks'])->middleware('auth:sanctum');
 // card routes
 Route::apiResource('card.stack', CardStackController::class);
 Route::apiResource('card.course', CardCourseController::class);

@@ -177,7 +177,7 @@ class LearnprogressController extends Controller
         $stackCards = $stack->cards()->get();
         if (sizeof($stackCards) == 0) return 0;
         
-        return $this->calcCardsProgress($stackCards);
+        return round($this->calcCardsProgress($stackCards), 2);
     }
     
     public function courseProgressInternal($courseId) {
@@ -188,7 +188,7 @@ class LearnprogressController extends Controller
         $courseCards = $course->cards()->get();
         if (sizeof($courseCards) == 0) return 0;
         
-        return $this->calcCardsProgress($courseCards);
+        return round($this->calcCardsProgress($courseCards), 2);
     }
 
     private function calcCardsProgress($cardsArr) {

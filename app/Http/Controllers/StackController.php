@@ -4,9 +4,13 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Auth; // Für Auth
 use App\Models\Stack;
+use App\Models\Card;
+use App\Models\Learnprogress;
 use App\Models\Course;
 use App\Models\Userinfo;
 use Illuminate\Http\Request;
+
+use App\Http\Controllers\LearnprogressController;
 
 class StackController extends Controller
 {
@@ -93,4 +97,39 @@ class StackController extends Controller
 
         return response()->json(['message' => 'Stack not found'], 404);
     }
+
+    public function nRecentlyLearnedStacks(string $nStacks) {
+        $currentUser = Userinfo::find(Auth::user()->id);
+        $recentLearnings = Learnprogress::orderBy('updated_at', 'desc')->get();
+
+        $lpc = new LearnprogressController();
+
+        $lExtended = $recentLearnings->map(function($recent) use($lpc, $currentUser) {
+            $stack = Card::find($recent->card_id)->stack()->first();
+            $recent->stack = $stack;
+            $recent->stack->name = $stack->stack_name;
+            $recent->stack->progress = $lpc->stackProgressInternal($recent->stack->id, $currentUser);
+            $recent->course = $recent->stack->course()->first();
+            $recent->course->name = $recent->stack->course()->first()->course_name;
+            $recent->course->progress = $lpc->courseProgressInternal($recent->course->id, $currentUser);
+
+            unset($recent->id, $recent->userinfo_id, $recent->card_id, $recent->repetitions, $recent->created_at);
+            unset($recent->stack->created_at, $recent->stack->updated_at, $recent->stack->stack_name, $recent->stack->course_id);
+            unset($recent->course->course_name, $recent->course->created_at, $recent->course->updated_at, $recent->course->visible, $recent->course->creator_id);
+            return $recent;
+        });
+
+        $dupsRemoved = array_reduce($lExtended->toArray(), function($carry, $item) {
+            foreach ($carry as $existingItem) {
+                if ($existingItem['stack']['id'] === $item['stack']['id']) {
+                    return $carry;
+                }
+            }
+            $carry[] = $item;
+            return $carry;
+        }, []);
+
+        return array_slice($dupsRemoved, 0, $nStacks);
+    }
 }
+ ?>
