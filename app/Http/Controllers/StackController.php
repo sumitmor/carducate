@@ -104,32 +104,41 @@ class StackController extends Controller
 
         $lpc = new LearnprogressController();
 
-        $lExtended = $recentLearnings->map(function($recent) use($lpc, $currentUser) {
-            $stack = Card::find($recent->card_id)->stack()->first();
+        $recentLearnings = $recentLearnings->map(function($recent) use($lpc, $currentUser) {
+            $stack = Card::with('stack.course')->find($recent->card_id)->stack;
+
             $recent->stack = $stack;
             $recent->stack->name = $stack->stack_name;
-            $recent->stack->progress = $lpc->stackProgressInternal($recent->stack->id, $currentUser);
-            $recent->course = $recent->stack->course()->first();
-            $recent->course->name = $recent->stack->course()->first()->course_name;
-            $recent->course->progress = $lpc->courseProgressInternal($recent->course->id, $currentUser);
+
+            $course = $stack->course;
+            $recent->course = $course;
+            $recent->course->name = $course->course_name;
 
             unset($recent->id, $recent->userinfo_id, $recent->card_id, $recent->repetitions, $recent->created_at);
             unset($recent->stack->created_at, $recent->stack->updated_at, $recent->stack->stack_name, $recent->stack->course_id);
             unset($recent->course->course_name, $recent->course->created_at, $recent->course->updated_at, $recent->course->visible, $recent->course->creator_id);
+
             return $recent;
         });
 
-        $dupsRemoved = array_reduce($lExtended->toArray(), function($carry, $item) {
-            foreach ($carry as $existingItem) {
-                if ($existingItem['stack']['id'] === $item['stack']['id']) {
-                    return $carry;
-                }
-            }
-            $carry[] = $item;
-            return $carry;
-        }, []);
 
-        return array_slice($dupsRemoved, 0, $nStacks);
+        $seen = [];
+        $uniqueArray = [];
+        foreach ($recentLearnings as $index => &$item) {
+            $id = $item['stack']['id'];
+
+            if (!isset($seen[$id])) {
+                $seen[$id] = true;
+                $uniqueArray[] = &$item;
+            }
+        }
+
+        $sliced = collect($uniqueArray)->take($nStacks)->map(function($item) use($lpc, $currentUser) {
+            $item['stack']['progress'] = $lpc->stackProgressInternal($item['stack']['id'], $currentUser);
+            return $item;
+        });
+
+        return $sliced;
     }
 }
  ?>
