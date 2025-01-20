@@ -39,14 +39,16 @@ class TicketController extends Controller
         $validated = $request->validate([
             'msg' => 'required|string|max:1024',
             'receiver_id' => 'required|numeric',
-            'conversation_id' => 'required|numeric',
+            'conversation_id' => 'numeric',
         ]);
+
+        $convId = isset($validated['conversation_id']) ? $validated['conversation_id'] : Ticket::max('conversation_id')+1;
     
         $ticket = Ticket::firstOrCreate([
             'msg' => $validated['msg'],
             'sender_id' => $currentUser->id,
             'receiver_id' => $validated['receiver_id'],
-            'conversation_id' => $validated['conversation_id'],
+            'conversation_id' => $convId,
             'status' => 'open',
         ]);
         

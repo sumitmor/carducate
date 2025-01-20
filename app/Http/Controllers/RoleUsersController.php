@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Auth; // Für Auth
 use Illuminate\Http\Request;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\Userinfo;
 use App\Models\TeacherApplication;
 
 class RoleUsersController extends Controller
@@ -56,5 +58,20 @@ class RoleUsersController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    public function teachersOfGroupings() {
+        $currentUser = Userinfo::find(Auth::user()->id);
+        $groupings = $currentUser->groupings()->get();
+
+        $groupings = $groupings->map(function($item) {
+            $item->teacher = User::find($item->creator_id);
+
+            unset($item->creator_id, $item->pivot, $item->created_at, $item->updated_at);
+            unset($item->teacher->email_verified_at, $item->teacher->created_at, $item->teacher->updated_at);
+            return $item;
+        });
+
+        return $groupings;
     }
 }

@@ -12,6 +12,7 @@ class Grouping extends Model
     use HasFactory;
 
     protected $fillable = ['grouping_name', 'password', 'creator_id'];
+    protected $hidden = ['password'];
 
     public function users(): BelongsToMany
     {

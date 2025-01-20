@@ -89,6 +89,7 @@ Route::apiResource('userinfo.user', UserinfoUserController::class)->middleware('
 Route::apiResource('userinfo', UserinfoController::class)->middleware('auth:sanctum');
 Route::get('/search/userinfos', [UserinfoController::class, 'searchUserinfos']);
 // role routes
+Route::get('/myteachers', [RoleUsersController::class, 'teachersOfGroupings'])->middleware('auth:sanctum');
 Route::apiResource('role.users', RoleUsersController::class)->middleware('auth:sanctum');
 Route::apiResource('role', RoleController::class)->middleware('auth:sanctum');
 // teacher application routes
