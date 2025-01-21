@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Learnprogress;
 use App\Models\User;
 use App\Models\Userinfo;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class UserinfoController extends Controller
 {
@@ -13,7 +15,7 @@ class UserinfoController extends Controller
      */
     public function index()
     {
-        $user =  auth('sanctum')->user();
+        $user = auth('sanctum')->user();
         $userinfo = UserInfo::getUserinfo($user);
         $userinfo->load(['roles']);
         return response()->json([
@@ -58,7 +60,26 @@ class UserinfoController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        return "hi";
+        $user = Auth::user(); // Authenticated Use
+        $userinfo = Userinfo::getUserinfo($user); // Related Userinfo model
+
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email,'
+        ]);
+
+        // Update the user's information
+        $user->name = $validated['name'];
+        $user->email = $validated['email'];
+        $user->save();
+
+        return response()->json([
+            'message' => 'Saved Userinfo',
+            'progress' => $user
+        ], 201);
+
     }
 
     /**
@@ -67,5 +88,11 @@ class UserinfoController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    public function updateSelf(Request $request)
+    {
+        return auth('sanctum')->user();
+
     }
 }
