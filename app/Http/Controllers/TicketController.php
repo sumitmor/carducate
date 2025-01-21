@@ -46,7 +46,7 @@ class TicketController extends Controller
 
         Ticket::where('sender_id', $currentUser->id)->where('conversation_id', $convId)->where('status', 'open')->update(['status' => 'seen']);
     
-        $ticket = Ticket::firstOrCreate([
+        $ticket = Ticket::create([
             'msg' => $validated['msg'],
             'sender_id' => $currentUser->id,
             'receiver_id' => $validated['receiver_id'],

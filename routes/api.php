@@ -87,9 +87,9 @@ Route::apiResource('category.cards', CategoryCardsController::class);
 Route::apiResource('category', CategoryController::class);
 // userinfo routes
 Route::apiResource('userinfo.user', UserinfoUserController::class)->middleware('auth:sanctum');
-Route::apiResource('userinfo', UserinfoController::class)->middleware('auth:sanctum');
+Route::apiResource('userinfo', UserinfoController::class)->only(['index'])->middleware('auth:sanctum');
+Route::put('/userinfo', [UserinfoController::class, 'updateSelf'])->middleware('auth:sanctum');
 Route::get('/search/userinfos', [UserinfoController::class, 'searchUserinfos']);
-Route::post('/user', [UserinfoController::class, 'updateSelf'])->middleware('auth:sanctum');
 
 // role routes
 Route::get('/myteachers', [RoleUsersController::class, 'teachersOfGroupings'])->middleware('auth:sanctum');
