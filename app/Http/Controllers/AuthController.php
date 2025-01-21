@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Validator; // Für Validator::make
 use App\Models\User;
 use App\Models\Userinfo;
 use App\Models\Role;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -62,8 +63,7 @@ class AuthController extends Controller
             'access_token' => $token,
             'token_type' => 'Bearer',
             'user' => $user,
-            'roles' => UserInfo::getUserinfo($user)->roles()->pluck('name')
-            ,
+            'roles' => UserInfo::getUserinfo($user)->roles()->pluck('name'),
         ]);
     }
 
@@ -74,4 +74,21 @@ class AuthController extends Controller
         return response()->json(['message' => 'Logged out'], 200);
     }
 
+    public function validatetoken(Request $request) {
+        $token = $request->bearerToken();
+
+        $accessToken = PersonalAccessToken::findToken($token);
+
+        if (!$accessToken || !$accessToken->tokenable) {
+            return response()->json(['error' => 'Invalid token'], 401);
+        }
+
+        $returnArray = [
+            'access_token'=>$request->bearerToken(),
+            'token_type'=>'Bearer',
+            'user'=>$accessToken->tokenable,
+            'roles'=>Userinfo::find($accessToken->tokenable->id)->roles()->pluck('name'),
+        ];
+        return response()->json($returnArray, 200);
+    }
 }

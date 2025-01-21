@@ -43,13 +43,15 @@ class TicketController extends Controller
         ]);
 
         $convId = isset($validated['conversation_id']) ? $validated['conversation_id'] : Ticket::max('conversation_id')+1;
+
+        Ticket::where('sender_id', $currentUser->id)->where('conversation_id', $convId)->where('status', 'open')->update(['status' => 'seen']);
     
         $ticket = Ticket::firstOrCreate([
             'msg' => $validated['msg'],
             'sender_id' => $currentUser->id,
             'receiver_id' => $validated['receiver_id'],
             'conversation_id' => $convId,
-            'status' => 'open',
+            'status' => 'sent',
         ]);
         
         $ticket->sender = User::find($ticket->sender_id);
@@ -104,7 +106,7 @@ class TicketController extends Controller
             'msg' => $validated['msg'],
         ],[
             'conversation_id' => $newConversationId,
-            'status' => 'open',
+            'status' => 'sent',
         ]);
 
         $ticket->sender = User::find($ticket->sender_id);

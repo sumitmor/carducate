@@ -22,7 +22,7 @@ class RoleUsersController extends Controller
         $usersExtended = $users->map(function($user) use($role_id) {
             $user->user = User::find($user->id);
             if ($role_id == 2) $user->user->application = TeacherApplication::where('applicant_id', $user->id)->first();
-            return $user->user;
+            return $user;
         });
 
         return $usersExtended;
