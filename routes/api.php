@@ -94,6 +94,7 @@ Route::apiResource('category', CategoryController::class);
 Route::apiResource('userinfo.user', UserinfoUserController::class)->middleware('auth:sanctum');
 Route::apiResource('userinfo', UserinfoController::class)->only(['index'])->middleware('auth:sanctum');
 Route::put('/userinfo', [UserinfoController::class, 'updateSelf'])->middleware('auth:sanctum');
+Route::post('/userinfo/avatar', [UserinfoController::class, 'uploadAvatar'])->middleware('auth:sanctum');
 Route::get('/search/userinfos', [UserinfoController::class, 'searchUserinfos']);
 
 // role routes

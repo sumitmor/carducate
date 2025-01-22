@@ -13,7 +13,7 @@ class Userinfo extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['id'];
+    protected $fillable = ['id','avatar'];
 
     public function user(): BelongsTo
     {

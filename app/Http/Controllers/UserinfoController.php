@@ -8,7 +8,10 @@ use App\Models\Userinfo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash; // Für Hash::make
-use Illuminate\Support\Facades\Validator; // Für Validator::make
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+
+// Für Validator::make
 
 class UserinfoController extends Controller
 {
@@ -20,6 +23,13 @@ class UserinfoController extends Controller
         $user = auth('sanctum')->user();
         $userinfo = UserInfo::getUserinfo($user);
         $userinfo->load(['roles']);
+
+        // Ensure the avatar has an absolute URL
+        if ($userinfo->avatar) {
+            $userinfo->avatar = url($userinfo->avatar); // Convert to absolute URL
+        }
+
+
         return response()->json([
             'user' => $user,
             'userinfo' => $userinfo,
@@ -43,7 +53,7 @@ class UserinfoController extends Controller
     public function updateSelf(Request $request)
     {
         $user = Auth::user();
-        
+
         $validator = Validator::make($request->all(), [
             'name' => 'string|max:255',
             'email' => 'string|email|max:255|unique:users,email,',
@@ -62,12 +72,43 @@ class UserinfoController extends Controller
             $user->password = Hash::make($validated['password']);
             $user->tokens()->delete();
         }
-        
+
         $user->save();
 
         return response()->json([
             'message' => 'Updated User',
             'user' => $user
         ], 201);
+    }
+
+    public function uploadAvatar(Request $request)
+    {
+        $user = Auth::user();
+        $userinfo = UserInfo::getUserinfo($user);
+
+        // Validate the request
+        $request->validate([
+            'avatar' => 'required|file|image|max:2048', // Ensure it's an image file with a size limit
+        ]);
+
+
+        // Handle the file
+        if ($request->hasFile('avatar')) {
+            $file = $request->file('avatar');
+
+            // Generate a unique filename
+            $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+
+            // Store the file (e.g., in the "public/avatars" directory)
+            $filePath = $file->store("avatars", "public");
+
+            // Save file path or URL to the database
+            $userinfo->avatar = Storage::url($filePath);
+            $userinfo->save();
+
+            return response()->json(['message' => 'Avatar uploaded successfully', 'avatar_url' => $userinfo->avatar], 200);
+        }
+
+        return response()->json(['message' => 'No file uploaded'], 400);
     }
 }
