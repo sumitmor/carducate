@@ -72,6 +72,7 @@ Route::delete('/grouping/{groupingId}/courses/{courseId}', [GroupingCoursesContr
 // course routes
 Route::apiResource('course.stacks', CourseStacksController::class)->middleware('auth:sanctum');
 Route::apiResource('course.cards', CourseCardsController::class)->middleware('auth:sanctum');
+Route::get('course/{courseId}/pendingCards/', [CourseCardsController::class, 'pendingCards'])->middleware('auth:sanctum');
 Route::apiResource('course', CourseController::class)->middleware('auth:sanctum');
 // public courses routes
 Route::get('coursepublic/joined', [CoursePublicController::class, 'joined'])->middleware('auth:sanctum');
@@ -79,6 +80,7 @@ Route::apiResource('coursepublic', CoursePublicController::class)->middleware('a
 // stack routes
 Route::apiResource('stack.cards', StackCardsController::class);
 Route::apiResource('stack.course', StackCourseController::class);
+Route::get('stack/{stackId}/pendingCards/', [StackCourseController::class, 'pendingCards'])->middleware('auth:sanctum');
 Route::apiResource('stack', StackController::class)->middleware('auth:sanctum');
 Route::get('/nlaststacks/{nStacks}', [StackController::class, 'nRecentlyLearnedStacks'])->middleware('auth:sanctum');
 // card routes
