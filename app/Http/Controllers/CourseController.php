@@ -7,8 +7,6 @@ use App\Models\Course;
 use App\Models\Userinfo;
 use Illuminate\Http\Request;
 
-use App\Http\Controllers\LearnprogressController;
-
 class CourseController extends Controller
 {
     /**
@@ -108,5 +106,28 @@ class CourseController extends Controller
         }
 
         return response()->json(['message' => 'Course not found'], 404);
+    }
+
+    public function resetProgress(string $id)
+    {
+        $currentUser = Userinfo::find(Auth::user()->id);
+
+        // Retrieve the course with the pivot data
+        $course = $currentUser->courses()->find($id);
+
+        if (!$course) {
+            return response()->json(['message' => 'Course not found'], 404);
+        }
+
+        foreach ($course->cards as $card) {
+            $learnprogress = $currentUser->learnprogresses()->where('card_id', $card->id)->first();
+
+            if ($learnprogress) {
+                $learnprogress->repetitions = 0;
+                $learnprogress->save();
+            }
+        }
+
+        return response()->json(['message' => 'Progress reset successfully for course and stacks'], 200);
     }
 }
