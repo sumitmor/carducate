@@ -11,6 +11,9 @@ use App\Models\Userinfo;
 use App\Models\Role;
 use Laravel\Sanctum\PersonalAccessToken;
 
+use App\Mail\RegistrationMail;
+use Illuminate\Support\Facades\Mail;
+
 class AuthController extends Controller
 {
     public function register(Request $request)
@@ -30,12 +33,15 @@ class AuthController extends Controller
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
         ]);
-        //eintrag des neuen users in der userinfos erstellen
+        // eintrag des neuen users in der userinfos erstellen
         $roleBenutzer = Role::find(3);
         $userinfo = Userinfo::create([
             'id' => $user->id
         ]);
         Userinfo::find($user->id)->roles()->syncWithoutDetaching($roleBenutzer);
+
+        // registration email versenden
+        Mail::to($user->email)->send(new RegistrationMail($user->name));
 
         $token = $user->createToken('auth_token')->plainTextToken;
         return response()->json([
@@ -48,13 +54,7 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        if (
-            !Auth::attempt($request->only(
-                'email'
-                ,
-                'password'
-            ))
-        ) {
+        if (!Auth::attempt($request->only('email','password'))) {
             return response()->json(['message' => 'Invalid login'], 401);
         }
         $user = User::where('email', $request['email'])->firstOrFail();
