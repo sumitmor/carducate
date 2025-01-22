@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use http\Client\Curl\User;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Grouping;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
+use App\Models\Userinfo;
 
 class GroupingController extends Controller
 {
@@ -15,7 +16,6 @@ class GroupingController extends Controller
     public function index()
     {
         $groupings = Grouping::with('creator:id,email')->get();
-
         return response()->json($groupings, 200);
     }
 
@@ -24,52 +24,42 @@ class GroupingController extends Controller
      */
     public function store(Request $request)
     {
-        Log::info('Request Data:', $request->all());
+        $user = Auth::user();
+
+        if (!$user) {
+            return response()->json(['message' => 'User not authenticated'], 401);
+        }
 
         $validated = $request->validate([
             'grouping_name' => 'required|string|max:255',
             'password' => 'required|string|max:255',
-            'members' => 'nullable|array', // Optional: Mitglieder hinzufügen
-            'members.*' => 'exists:users,id',
-            'courses' => 'nullable|array', // Optional: Kurse hinzufügen
+            'members' => 'nullable|array',
+            'members.*' => 'exists:userinfos,id', // Korrekte Beziehungstabelle
+            'courses' => 'nullable|array',
             'courses.*' => 'exists:courses,id',
         ]);
 
-        $creatorId = Auth::id();
-
-        Log::info('Creating group:', [
-            'grouping_name' => $validated['grouping_name'],
-            'password' => $validated['password'],
-            'creator_id' => $creatorId,
-            'members' => $validated['members'] ?? [],
-            'courses' => $validated['courses'] ?? [],
-        ]);
-
-        // Gruppe erstellen
+        // Neue Gruppe erstellen
         $grouping = Grouping::create([
             'grouping_name' => $validated['grouping_name'],
             'password' => $validated['password'],
-            'creator_id' => $creatorId,
+            'creator_id' => $user->id,
         ]);
 
-        // Mitglieder hinzufügen
-        if (!empty($validated['members'])) {
-            $grouping->users()->attach($validated['members']);
-        }
-
-        // Kurse hinzufügen
+        // Kurse zuerst zuweisen
         if (!empty($validated['courses'])) {
             $grouping->courses()->attach($validated['courses']);
         }
 
-        // **Aktualisierung der Tabelle `course_userinfo`**
-        if (!empty($validated['members']) && !empty($validated['courses'])) {
-            foreach ($validated['courses'] as $courseId) {
-                foreach ($validated['members'] as $memberId) {
-                    \DB::table('course_userinfo')->updateOrInsert(
-                        ['course_id' => $courseId, 'userinfo_id' => $memberId],
-                        ['created_at' => now(), 'updated_at' => now()]
-                    );
+        // Mitglieder zuweisen und gleichzeitig die Kurse zuweisen
+        if (!empty($validated['members'])) {
+            $grouping->users()->attach($validated['members']);
+            foreach ($validated['members'] as $userinfoId) {
+                $userinfo = Userinfo::findOrFail($userinfoId);
+
+                // Alle Kurse der Gruppe dem Benutzer zuweisen
+                foreach ($grouping->courses as $course) {
+                    $userinfo->courses()->syncWithoutDetaching([$course->id]);
                 }
             }
         }
@@ -83,27 +73,27 @@ class GroupingController extends Controller
     public function addMember(Request $request, $groupingId)
     {
         $validated = $request->validate([
-            'member_id' => 'required|exists:users,id',
+            'member_id' => 'required|exists:userinfos,id', // Ändere userinfo_id zu member_id
         ]);
 
-        $grouping = Grouping::find($groupingId);
-        if (!$grouping) {
-            return response()->json(['message' => 'Grouping not found'], 404);
+        // Finde die Gruppe
+        $grouping = Grouping::findOrFail($groupingId);
+
+        // Überprüfe, ob das Mitglied bereits in der Gruppe ist
+        if ($grouping->users()->where('id', $validated['member_id'])->exists()) {
+            return response()->json(['message' => 'User is already a member of this group'], 400);
         }
 
-        // Benutzer der Gruppe hinzufügen
+        // Benutzer zur Gruppe hinzufügen
         $grouping->users()->attach($validated['member_id']);
 
-        // Kurse der Gruppe dem Benutzer zuordnen
-        $courseIds = \DB::table('course_grouping')
-            ->where('grouping_id', $groupingId)
-            ->pluck('course_id');
+        // Hole alle Kurse der Gruppe
+        $courses = $grouping->courses;
 
-        foreach ($courseIds as $courseId) {
-            \DB::table('course_userinfo')->updateOrInsert(
-                ['course_id' => $courseId, 'userinfo_id' => $validated['member_id']],
-                ['created_at' => now(), 'updated_at' => now()]
-            );
+        // Füge die Kurse dem Benutzer hinzu
+        $userinfo = Userinfo::findOrFail($validated['member_id']);
+        foreach ($courses as $course) {
+            $userinfo->courses()->syncWithoutDetaching([$course->id]);
         }
 
         return response()->json(['message' => 'Member added successfully and courses assigned'], 200);
@@ -111,65 +101,87 @@ class GroupingController extends Controller
 
     public function removeMember($groupingId, $memberId)
     {
-        $grouping = Grouping::find($groupingId);
+        // Finde die Gruppe
+        $grouping = Grouping::findOrFail($groupingId);
 
-        if (!$grouping) {
-            return response()->json(['message' => 'Grouping not found'], 404);
+        if (!$grouping->users()->where('id', $memberId)->exists()) { // ACHTUNG: hier war vorher 'userinfo_id'
+            return response()->json(['message' => 'User is not a member of this group'], 404);
         }
 
-        // Benutzer aus der Gruppe entfernen
-        $grouping->users()->detach($memberId);
+        $grouping->users()->detach($memberId); // Passt bereits
 
-        // Option 1: Zuordnung zu Kursen der Gruppe entfernen
-        $courseIds = \DB::table('course_grouping')
-            ->where('grouping_id', $groupingId)
-            ->pluck('course_id');
+        // Hole die Kurse der Gruppe
+        $courses = $grouping->courses;
 
-        \DB::table('course_userinfo')
-            ->where('userinfo_id', $memberId)
-            ->whereIn('course_id', $courseIds)
-            ->delete();
+        // Entferne die Kurszuordnungen für den Benutzer
+        $userinfo = Userinfo::findOrFail($memberId);
+        foreach ($courses as $course) {
+            $userinfo->courses()->detach($course->id);
+        }
 
-        return response()->json(['message' => 'Member removed successfully'], 200);
+        return response()->json(['message' => 'Member removed successfully and course assignments updated'], 200);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show($id)
+    public function search(Request $request)
     {
-        $grouping = Grouping::find($id);
+        $query = $request->get('query');
+        $userId = Auth::id();
 
-        if (!$grouping) {
-            return response()->json(['message' => 'Grouping not found'], 404);
+        if (!$query) {
+            return response()->json(['message' => 'Query parameter is required'], 400);
         }
 
-        // Hole alle Mitglieder-IDs aus grouping_userinfo
-        $memberUserinfoIds = $grouping->users()->pluck('userinfo_id');
-
-        // Hole die zugehörigen Benutzer-IDs aus der userinfos-Tabelle
-        $memberUserIds = \DB::table('userinfos')
-            ->whereIn('id', $memberUserinfoIds)
-            ->pluck('id');
-
-        // Hole die Mitgliederinformationen aus der users-Tabelle
-        $members = \DB::table('users')
-            ->whereIn('id', $memberUserIds)
-            ->select('id', 'name', 'email', 'created_at', 'updated_at')
+        $groups = Grouping::where('grouping_name', 'LIKE', "%$query%")
+            ->whereDoesntHave('users', fn($q) => $q->where('id', $userId))
             ->get();
 
-        return response()->json([
-            'id' => $grouping->id,
-            'grouping_name' => $grouping->grouping_name,
-            'password' => $grouping->password,
-            'creator_id' => $grouping->creator_id,
-            'members' => $members, // Zurückgegebene Mitglieder
-        ], 200);
+        return response()->json($groups);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    public function join(Request $request, $groupingId)
+    {
+        $grouping = Grouping::findOrFail($groupingId);
+
+        if ($grouping->password !== $request->password) {
+            return response()->json(['message' => 'Invalid password'], 403);
+        }
+
+        $memberId = $request->input('member_id') ?? Auth::id();
+
+        if (!$memberId) {
+            return response()->json(['message' => 'User not authenticated'], 403);
+        }
+
+        if ($grouping->users()->where('id', $memberId)->exists()) { // ACHTUNG: hier war vorher 'userinfo_id'
+            return response()->json(['message' => 'You are already a member of this group'], 400);
+        }
+
+        $grouping->users()->attach($memberId); // Passt bereits
+
+        // Füge alle Kurse der Gruppe dem Benutzer hinzu
+        $userinfo = Userinfo::findOrFail($memberId);
+        foreach ($grouping->courses as $course) {
+            $userinfo->courses()->syncWithoutDetaching([$course->id]);
+        }
+
+        return response()->json(['message' => 'Successfully joined the group!'], 200);
+    }
+
+    public function show($id)
+    {
+        $grouping = Grouping::with(['users.user', 'courses'])->findOrFail($id);
+
+        // Verknüpfe die User-Daten (name, email) direkt mit den Users der Gruppe
+        $grouping->users->map(function ($userinfo) {
+            $user = $userinfo->user; // Hole die Beziehung zum User
+            $userinfo->name = $user->name ?? null; // Füge den Namen hinzu
+            $userinfo->email = $user->email ?? null; // Füge die E-Mail hinzu
+            return $userinfo;
+        });
+
+        return response()->json($grouping, 200);
+    }
+
     public function update(Request $request, string $id)
     {
         $validated = $request->validate([
@@ -177,31 +189,19 @@ class GroupingController extends Controller
             'password' => 'sometimes|string|max:255',
         ]);
 
-        $grouping = Grouping::find($id);
-
-        if (!$grouping) {
-            return response()->json(['message' => 'Grouping not found.'], 404);
-        }
+        $grouping = Grouping::findOrFail($id);
 
         $grouping->update($validated);
 
         return response()->json([
             'message' => 'Grouping updated successfully!',
-            'grouping' => $grouping
+            'grouping' => $grouping,
         ], 200);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
-        $grouping = Grouping::find($id);
-
-        if (!$grouping) {
-            return response()->json(['message' => 'Grouping not found.'], 404);
-        }
-
+        $grouping = Grouping::findOrFail($id);
         $grouping->delete();
 
         return response()->json(['message' => 'Grouping deleted successfully!'], 200);

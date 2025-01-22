@@ -28,36 +28,41 @@ class GroupingCoursesController extends Controller
     {
         $validated = $request->validate([
             'course_ids' => 'required|array',
-            'course_ids.*' => 'exists:courses,id', // Überprüfen, ob die IDs existieren
+            'course_ids.*' => 'exists:courses,id',
         ]);
 
-        $grouping = Grouping::find($groupingId);
-
-        if (!$grouping) {
-            return response()->json(['message' => 'Grouping not found'], 404);
-        }
+        $grouping = Grouping::findOrFail($groupingId);
 
         // Kurse zuweisen (existierende Verknüpfungen werden nicht dupliziert)
         $grouping->courses()->syncWithoutDetaching($validated['course_ids']);
 
-        // Log zur besseren Nachverfolgbarkeit
-        \Log::info('Courses assigned to grouping', [
-            'grouping_id' => $groupingId,
-            'course_ids' => $validated['course_ids']
-        ]);
+        // Mitglieder der Gruppe laden
+        $members = $grouping->users;
+
+        // Beziehungen zwischen Mitgliedern und Kursen erstellen
+        foreach ($validated['course_ids'] as $courseId) {
+            foreach ($members as $member) {
+                $member->courses()->syncWithoutDetaching([$courseId]);
+            }
+        }
 
         return response()->json(['message' => 'Courses assigned successfully'], 200);
     }
 
     public function removeCourse($groupingId, $courseId)
     {
-        $grouping = Grouping::find($groupingId);
+        $grouping = Grouping::findOrFail($groupingId);
 
-        if (!$grouping) {
-            return response()->json(['message' => 'Grouping not found'], 404);
+        // Kurs aus der Gruppe entfernen
+        $grouping->courses()->detach($courseId);
+
+        // Mitglieder der Gruppe laden
+        $members = $grouping->users;
+
+        // Beziehungen zwischen Mitgliedern und dem Kurs entfernen
+        foreach ($members as $member) {
+            $member->courses()->detach($courseId);
         }
-
-        $grouping->courses()->detach($courseId); // Kurs entfernen
 
         return response()->json(['message' => 'Course removed from group successfully'], 200);
     }
