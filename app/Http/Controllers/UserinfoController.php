@@ -54,6 +54,10 @@ class UserinfoController extends Controller
     {
         $user = Auth::user();
 
+        if (is_null($request['name'])) unset($request['name']);
+        if (is_null($request['email'])) unset($request['email']);
+        if (is_null($request['password'])) unset($request['password']);
+        
         $validator = Validator::make($request->all(), [
             'name' => 'string|max:255',
             'email' => 'string|email|max:255|unique:users,email,',
