@@ -36,7 +36,6 @@ return new class extends Migration
             $table->BigInteger('userinfo_id')->unsigned()->index();
             $table->foreign('userinfo_id')->references('id')->on('userinfos')->onDelete('cascade');
             $table->timestamps();
-            $table->float('progress')->default(0);
         });
     }
 

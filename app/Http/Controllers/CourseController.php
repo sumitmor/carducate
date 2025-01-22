@@ -109,31 +109,4 @@ class CourseController extends Controller
 
         return response()->json(['message' => 'Course not found'], 404);
     }
-    public function resetProgress(string $id)
-{
-    $currentUser  = Userinfo::find(Auth::user()->id);
-    
-    // Retrieve the course with the pivot data
-    $course = $currentUser ->courses()->with('stacks')->find($id);
-
-    if (!$course) {
-        return response()->json(['message' => 'Course not found'], 404);
-    }
-
-    try {
-        
-        $course->pivot->progress = 0; 
-        $course->pivot->save(); 
-       
-        foreach ($course->stacks as $stack) {
-            $stack->progress = 0; 
-            $stack->save(); 
-        }
-
-        return response()->json(['message' => 'Progress reset successfully for course and stacks'], 200);
-    } catch (\Exception $e) {
-        
-        return response()->json(['message' => 'An error occurred while resetting progress'], 500);
-    }
-}
 }

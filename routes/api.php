@@ -117,6 +117,5 @@ Route::apiResource('learnprogress', LearnprogressController::class)->middleware(
 Route::get('/progress/card/{id?}', [LearnprogressController::class, 'cardProgress'])->middleware('auth:sanctum');
 Route::get('/progress/stack/{id?}', [LearnprogressController::class, 'stackProgress'])->middleware('auth:sanctum');
 Route::get('/progress/course/{id?}', [LearnprogressController::class, 'courseProgress'])->middleware('auth:sanctum');
-Route::put('/course/{id}/reset', [CourseController::class, 'resetProgress'])->middleware('auth:sanctum');
 
 Route::apiResource('rating', RatingController::class)->middleware('auth:sanctum');

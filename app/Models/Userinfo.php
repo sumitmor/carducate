@@ -45,7 +45,7 @@ class Userinfo extends Model
 
     public function courses(): BelongsToMany
     {
-        return $this->belongsToMany(Course::class)->withPivot('progress');
+        return $this->belongsToMany(Course::class);
     }
 
     public function createdCourses(): HasMany
