@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('stack_name', 50);
             $table->BigInteger('course_id')->unsigned()->index();
             $table->foreign('course_id')->references('id')->on('courses')->onDelete('cascade');
+            $table->float('progress')->default(0);
         });
     }
 
