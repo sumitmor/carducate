@@ -56,6 +56,14 @@ class GroupingController extends Controller
 
         if (!empty($validated['courses'])) {
             $grouping->courses()->attach($validated['courses']);
+
+            // Füge die Kurse auch den Mitgliedern der Gruppe hinzu
+            foreach ($validated['members'] ?? [] as $memberId) {
+                $userinfo = Userinfo::findOrFail($memberId);
+                foreach ($validated['courses'] as $courseId) {
+                    $userinfo->courses()->syncWithoutDetaching([$courseId]);
+                }
+            }
         }
 
         return response()->json([
@@ -63,7 +71,6 @@ class GroupingController extends Controller
             'grouping' => $grouping->load('users', 'courses'),
         ], 201);
     }
-
     public function userGroups()
     {
         $user = Auth::user();
@@ -80,7 +87,12 @@ class GroupingController extends Controller
         }
 
         // Hole die Gruppen, in denen der Benutzer Mitglied ist
-        $groups = $userinfo->groupings()->with(['creator:id,email', 'courses:id,course_name'])->get();
+        $groups = $userinfo->groupings()
+            ->with([
+                'creator:id,email', // Lade den Ersteller der Gruppe
+                'courses:id,course_name', // Lade die Kurse der Gruppe
+            ])
+            ->get();
 
         return response()->json($groups, 200);
     }
@@ -88,7 +100,7 @@ class GroupingController extends Controller
     public function addMember(Request $request, $groupingId)
     {
         $validated = $request->validate([
-            'member_id' => 'required|exists:userinfos,id', // Ändere userinfo_id zu member_id
+            'member_id' => 'required|exists:userinfos,id', // Validierung bleibt gleich
         ]);
 
         // Finde die Gruppe
@@ -98,8 +110,9 @@ class GroupingController extends Controller
         if ($grouping->users()->where('id', $validated['member_id'])->exists()) {
             return response()->json(['message' => 'User is already a member of this group'], 400);
         }
+
         // Verhindere, dass der Creator als Member hinzugefügt wird
-        if ($validated['userinfo_id'] === $grouping->creator_id) {
+        if ($validated['member_id'] === $grouping->creator_id) {
             return response()->json(['message' => 'The creator cannot be added as a member.'], 400);
         }
 
@@ -123,19 +136,33 @@ class GroupingController extends Controller
         // Finde die Gruppe
         $grouping = Grouping::findOrFail($groupingId);
 
-        if (!$grouping->users()->where('id', $memberId)->exists()) { // ACHTUNG: hier war vorher 'userinfo_id'
+        if (!$grouping->users()->where('id', $memberId)->exists()) {
             return response()->json(['message' => 'User is not a member of this group'], 404);
         }
 
-        $grouping->users()->detach($memberId); // Passt bereits
+        // Entferne den Benutzer aus der Gruppe
+        $grouping->users()->detach($memberId);
 
         // Hole die Kurse der Gruppe
         $courses = $grouping->courses;
 
-        // Entferne die Kurszuordnungen für den Benutzer
+        // Überprüfe jeden Kurs, ob der Benutzer in einer anderen Gruppe mit diesem Kurs ist
         $userinfo = Userinfo::findOrFail($memberId);
+
         foreach ($courses as $course) {
-            $userinfo->courses()->detach($course->id);
+            // Prüfe, ob der Benutzer noch in einer anderen Gruppe ist, die denselben Kurs hat
+            $isInAnotherGroupWithCourse = Grouping::whereHas('users', function ($query) use ($memberId) {
+                $query->where('userinfo_id', $memberId);
+            })
+                ->whereHas('courses', function ($query) use ($course) {
+                    $query->where('id', $course->id);
+                })
+                ->exists();
+
+            // Wenn der Benutzer nicht in einer anderen Gruppe mit diesem Kurs ist, entferne die Beziehung
+            if (!$isInAnotherGroupWithCourse) {
+                $userinfo->courses()->detach($course->id);
+            }
         }
 
         return response()->json(['message' => 'Member removed successfully and course assignments updated'], 200);
@@ -144,14 +171,14 @@ class GroupingController extends Controller
     public function search(Request $request)
     {
         $query = $request->get('query');
-        $userId = Auth::id();
 
         if (!$query) {
             return response()->json(['message' => 'Query parameter is required'], 400);
         }
 
+        // Hole alle Gruppen, die dem Suchbegriff entsprechen
         $groups = Grouping::where('grouping_name', 'LIKE', "%$query%")
-            ->whereDoesntHave('users', fn($q) => $q->where('id', $userId))
+            ->with(['creator:id,email', 'users:id', 'courses:id,course_name']) // Lade Creator-Daten, Mitglieder und Kurse
             ->get();
 
         return response()->json($groups);
@@ -161,21 +188,30 @@ class GroupingController extends Controller
     {
         $grouping = Grouping::findOrFail($groupingId);
 
+        // Überprüfen, ob das Passwort korrekt ist
         if ($grouping->password !== $request->password) {
             return response()->json(['message' => 'Invalid password'], 403);
         }
 
+        // Hole die Member-ID, entweder aus der Anfrage oder aus dem authentifizierten Benutzer
         $memberId = $request->input('member_id') ?? Auth::id();
 
         if (!$memberId) {
             return response()->json(['message' => 'User not authenticated'], 403);
         }
 
-        if ($grouping->users()->where('id', $memberId)->exists()) { // ACHTUNG: hier war vorher 'userinfo_id'
+        // Überprüfen, ob der Benutzer der Creator der Gruppe ist
+        if ($grouping->creator_id === $memberId) {
+            return response()->json(['message' => 'You cannot join a group that you created'], 400);
+        }
+
+        // Überprüfen, ob der Benutzer bereits Mitglied ist
+        if ($grouping->users()->where('id', $memberId)->exists()) {
             return response()->json(['message' => 'You are already a member of this group'], 400);
         }
 
-        $grouping->users()->attach($memberId); // Passt bereits
+        // Füge den Benutzer der Gruppe hinzu
+        $grouping->users()->attach($memberId);
 
         // Füge alle Kurse der Gruppe dem Benutzer hinzu
         $userinfo = Userinfo::findOrFail($memberId);

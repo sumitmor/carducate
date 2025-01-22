@@ -28,8 +28,17 @@ class GroupingUserinfoTableSeeder extends Seeder
         }
 
         foreach ($students as $studentId) {
+            // Filtere Gruppen, bei denen der Schüler nicht der Creator ist
+            $eligibleGroupings = $groupings->filter(function ($grouping) use ($studentId) {
+                return $grouping->creator_id !== $studentId;
+            });
+
+            if ($eligibleGroupings->isEmpty()) {
+                continue; // Keine geeigneten Gruppen für diesen Schüler
+            }
+
             // Zufällige Gruppen auswählen
-            $randomGroupings = $groupings->random(rand(1, 3))->pluck('id');
+            $randomGroupings = $eligibleGroupings->random(rand(1, min(3, $eligibleGroupings->count())))->pluck('id');
 
             // Benutzer den Gruppen zuweisen
             Userinfo::find($studentId)->groupings()->syncWithoutDetaching($randomGroupings);
