@@ -57,6 +57,7 @@ Route::get('/user', function (Request $request) {
 // grouping routes
 Route::get('/grouping/search', [GroupingController::class, 'search'])->middleware('auth:sanctum');
 Route::post('/grouping', [GroupingController::class, 'store'])->middleware('auth:sanctum');
+Route::get('/user/groups', [GroupingController::class, 'userGroups'])->middleware('auth:sanctum');
 Route::delete('/grouping/{grouping}/members/{member}', [GroupingController::class, 'removeMember'])->middleware('auth:sanctum');
 Route::post('/grouping/{grouping}/members', [GroupingController::class, 'addMember'])->middleware('auth:sanctum');
 Route::post('/grouping/{grouping}/join', [GroupingController::class, 'join'])->middleware('auth:sanctum');
