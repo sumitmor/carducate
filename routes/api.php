@@ -11,7 +11,6 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CoursePublicController;
 
 use App\Http\Controllers\FaqController;
-use App\Http\Controllers\FaqAdminController;
 
 use App\Http\Controllers\GroupingController;
 use App\Http\Controllers\GroupingUsersController;
@@ -38,6 +37,8 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CategoryCardsController;
 
 use App\Http\Controllers\LearnprogressController;
+
+use App\Http\Controllers\Admin;
 
 use App\Http\Controllers\AuthController;
 
@@ -96,6 +97,7 @@ Route::apiResource('userinfo', UserinfoController::class)->only(['index'])->midd
 Route::put('/userinfo', [UserinfoController::class, 'updateSelf'])->middleware('auth:sanctum');
 Route::post('/userinfo/avatar', [UserinfoController::class, 'uploadAvatar'])->middleware('auth:sanctum');
 Route::get('/search/userinfos', [UserinfoController::class, 'searchUserinfos']);
+Route::delete('/userinfo/deleteaccount', [UserinfoController::class, 'deleteAccount'])->middleware('auth:sanctum');
 
 // role routes
 Route::get('/myteachers', [RoleUsersController::class, 'teachersOfGroupings'])->middleware('auth:sanctum');
@@ -111,7 +113,6 @@ Route::post('/contactAdmin', [TicketController::class, 'contactAdmin'])->middlew
 Route::get('/admintickets', [TicketController::class, 'adminTickets'])->middleware('auth:sanctum');
 // faq routes
 Route::apiResource('faq', FaqController::class);
-Route::apiResource('faqAdmin', FaqAdminController::class)->middleware('auth:sanctum');
 // learnprogress routes
 Route::apiResource('learnprogress', LearnprogressController::class)->middleware('auth:sanctum');
 Route::get('/progress/card/{id?}', [LearnprogressController::class, 'cardProgress'])->middleware('auth:sanctum');
@@ -120,3 +121,6 @@ Route::get('/progress/course/{id?}', [LearnprogressController::class, 'coursePro
 Route::put('/course/{id}/reset', [CourseController::class, 'resetProgress'])->middleware('auth:sanctum');
 
 Route::apiResource('rating', RatingController::class)->middleware('auth:sanctum');
+
+//Admin action routes
+Route::apiResource('admin/faqs', Admin\AdminFaqController::class)->middleware('auth:sanctum');

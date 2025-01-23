@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Learnprogress;
 use App\Models\User;
 use App\Models\Userinfo;
+use App\Models\Grouping;
+use App\Models\Course;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash; // Für Hash::make
@@ -114,5 +116,26 @@ class UserinfoController extends Controller
         }
 
         return response()->json(['message' => 'No file uploaded'], 400);
+    }
+
+    public function deleteAccount() {
+        $user = Auth::user();
+        $userinfo = UserInfo::getUserinfo($user);
+
+        //check if user has groupings, if so, assign admin as new creator of group
+        Grouping::where('creator_id', $userinfo->id)->update([
+            'creator_id' => 1,
+            'password' => 'creatorDeletedAccount!',       // so no new members can join in "dead" grouping
+            'updated_at' => now()
+        ]);
+        //same for courses
+        Course::where('creator_id', $userinfo->id)->update([
+            'creator_id' => 1,
+            'visible' => 0,                              // hide course
+            'updated_at' => now()
+        ]);
+
+        $user->delete();
+        return response()->json(['message' => 'Account deleted'], 200);
     }
 }
