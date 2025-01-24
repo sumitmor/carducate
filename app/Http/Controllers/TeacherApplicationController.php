@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Course;
+use App\Models\Grouping;
 use Illuminate\Support\Facades\DB;
 
 use Illuminate\Support\Facades\Auth; // Für Auth
@@ -108,6 +110,19 @@ class TeacherApplicationController extends Controller
                 $applicant->roles()->detach(2);
                 $resource->status = 'declined';
                 $resource->update();
+
+                //check if user has groupings, if so, assign admin as new creator of group
+                Grouping::where('creator_id', $applicant->id)->update([
+                    'creator_id' => 1,
+                    'password' => 'creatorDeletedAccount!',       // so no new members can join in "dead" grouping
+                    'updated_at' => now()
+                ]);
+                //same for courses
+                Course::where('creator_id', $applicant->id)->update([
+                    'creator_id' => 1,
+                    'visible' => 0,                              // hide course
+                    'updated_at' => now()
+                ]);
 
                 return response()->json([
                     'message' => 'Declined application / Removed teacher role from user.',
