@@ -45,7 +45,7 @@ class TicketController extends Controller
         $convId = isset($validated['conversation_id']) ? $validated['conversation_id'] : Ticket::max('conversation_id')+1;
 
         Ticket::where('sender_id', $currentUser->id)->where('conversation_id', $convId)->where('status', 'open')->update(['status' => 'seen']);
-    
+
         $ticket = Ticket::create([
             'msg' => $validated['msg'],
             'sender_id' => $currentUser->id,
@@ -53,13 +53,13 @@ class TicketController extends Controller
             'conversation_id' => $convId,
             'status' => 'sent',
         ]);
-        
+
         $ticket->sender = User::find($ticket->sender_id);
         $ticket->receiver = User::find($ticket->receiver_id);
         unset($ticket->sender_id, $ticket->receiver_id);
 
         return $ticket;
-            
+
         return response()->json([
             'message' => $roles->wasRecentlyCreated ? 'Role created successfully!' : 'Role already exists!',
             'grouping' => $roles
@@ -73,22 +73,6 @@ class TicketController extends Controller
     {
         $ticket = Ticket::find($id);
         return $ticket;
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
     }
 
     public function contactAdmin(Request $request) {

@@ -64,7 +64,7 @@ class LearnprogressController extends Controller
         ]);
 
         $progress = Learnprogress::firstOrCreate(['userinfo_id'=>$currentUser->id, 'card_id'=>$id]);
-        
+
         $progress->repetitions = $validated['answerCorrect'] ? $progress->repetitions + 1 : 0;
         if ($progress->repetitions > 5) $progress->repetitions = 5;
 
@@ -75,15 +75,6 @@ class LearnprogressController extends Controller
             'learnprogress' => $progress
         ]);
     }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
-
 
     // custom functions to receive progress for various collections
 
@@ -171,23 +162,23 @@ class LearnprogressController extends Controller
 
     public function stackProgressInternal($stackId) {
         $sumProgress = 0;
-        
+
         $stack = Stack::find($stackId);
         if (!$stack) return 0;
         $stackCards = $stack->cards()->get();
         if (sizeof($stackCards) == 0) return 0;
-        
+
         return $this->calcCardsProgress($stackCards);
     }
-    
+
     public function courseProgressInternal($courseId) {
         $sumProgress = 0;
-        
+
         $course = Course::find($courseId);
         if (!$course) return 0;
         $courseCards = $course->cards()->get();
         if (sizeof($courseCards) == 0) return 0;
-        
+
         return $this->calcCardsProgress($courseCards);
     }
 

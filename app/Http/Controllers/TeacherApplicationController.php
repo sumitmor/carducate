@@ -23,7 +23,7 @@ class TeacherApplicationController extends Controller
             $s->user = User::find($s->applicant_id);
             return $s;
         });
-        
+
         return $aps;
     }
 
@@ -34,7 +34,7 @@ class TeacherApplicationController extends Controller
     {
         $currentUser = Userinfo::find(Auth::user()->id);
         $ap = TeacherApplication::where('applicant_id', $currentUser->id)->first();
-        
+
         if ($ap) {
             return response()->json([
                 'message' => 'Application ' . $ap->status . '. updated@' . $ap->updated_at . ($ap->status == 'accepted' ? '. Logout and Login to see the changes' : '.')
@@ -115,17 +115,9 @@ class TeacherApplicationController extends Controller
                     'roles' => $applicant->roles()->get()
                 ], 200);
             }
-            
+
         }
 
         return response()->json(['message' => 'Teacher application not found'], 404);
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
     }
 }

@@ -61,7 +61,7 @@ Route::get('/user/groups', [GroupingController::class, 'userGroups'])->middlewar
 Route::delete('/grouping/{grouping}/members/{member}', [GroupingController::class, 'removeMember'])->middleware('auth:sanctum');
 Route::post('/grouping/{grouping}/members', [GroupingController::class, 'addMember'])->middleware('auth:sanctum');
 Route::post('/grouping/{grouping}/join', [GroupingController::class, 'join'])->middleware('auth:sanctum');
-Route::apiResource('grouping.users', GroupingUsersController::class);
+Route::apiResource('grouping.users', GroupingUsersController::class)->only(['index']);
 Route::apiResource('grouping', GroupingController::class)->middleware('auth:sanctum');
 
 //grouping_courses
@@ -70,26 +70,26 @@ Route::post('/grouping/{groupingId}/assign-courses', [GroupingCoursesController:
 Route::delete('/grouping/{groupingId}/courses/{courseId}', [GroupingCoursesController::class, 'removeCourse'])->middleware('auth:sanctum');
 
 // course routes
-Route::apiResource('course.stacks', CourseStacksController::class)->middleware('auth:sanctum');
-Route::apiResource('course.cards', CourseCardsController::class)->middleware('auth:sanctum');
+Route::apiResource('course.stacks', CourseStacksController::class)->only(['index'])->middleware('auth:sanctum');
+Route::apiResource('course.cards', CourseCardsController::class)->only(['index'])->middleware('auth:sanctum');
 Route::get('course/{courseId}/pendingCards/', [CourseCardsController::class, 'pendingCards'])->middleware('auth:sanctum');
 Route::apiResource('course', CourseController::class)->middleware('auth:sanctum');
 // public courses routes
 Route::get('coursepublic/joined', [CoursePublicController::class, 'joined'])->middleware('auth:sanctum');
-Route::apiResource('coursepublic', CoursePublicController::class)->middleware('auth:sanctum');
+Route::apiResource('coursepublic', CoursePublicController::class)->only(['index', 'store'])->middleware('auth:sanctum');
 // stack routes
-Route::apiResource('stack.cards', StackCardsController::class);
-Route::apiResource('stack.course', StackCourseController::class);
+Route::apiResource('stack.cards', StackCardsController::class)->only(['index']);
+Route::apiResource('stack.course', StackCourseController::class)->only(['index']);
 Route::get('stack/{stackId}/pendingCards/', [StackCourseController::class, 'pendingCards'])->middleware('auth:sanctum');
 Route::apiResource('stack', StackController::class)->middleware('auth:sanctum');
 Route::get('/nlaststacks/{nStacks}', [StackController::class, 'nRecentlyLearnedStacks'])->middleware('auth:sanctum');
 // card routes
-Route::apiResource('card.stack', CardStackController::class);
-Route::apiResource('card.course', CardCourseController::class);
+Route::apiResource('card.stack', CardStackController::class)->only(['index']);
+Route::apiResource('card.course', CardCourseController::class)->only(['index']);
 Route::apiResource('card', CardController::class)->middleware('auth:sanctum');
 // category routes
-Route::apiResource('category.cards', CategoryCardsController::class);
-Route::apiResource('category', CategoryController::class);
+Route::apiResource('category.cards', CategoryCardsController::class)->only(['index', 'show']);
+Route::apiResource('category', CategoryController::class)->except(['update', 'destroy']);
 // userinfo routes
 Route::apiResource('userinfo', UserinfoController::class)->only(['index'])->middleware('auth:sanctum');
 Route::put('/userinfo', [UserinfoController::class, 'updateSelf'])->middleware('auth:sanctum');
@@ -99,24 +99,24 @@ Route::delete('/userinfo/deleteaccount', [UserinfoController::class, 'deleteAcco
 
 // role routes
 Route::get('/myteachers', [RoleUsersController::class, 'teachersOfGroupings'])->middleware('auth:sanctum');
-Route::apiResource('role.users', RoleUsersController::class)->middleware('auth:sanctum');
-Route::apiResource('role', RoleController::class)->middleware('auth:sanctum');
+Route::apiResource('role.users', RoleUsersController::class)->only(['index'])->middleware('auth:sanctum');
+Route::apiResource('role', RoleController::class)->only(['index', 'show'])->middleware('auth:sanctum');
 // teacher application routes
-Route::apiResource('applyteacher', TeacherApplicationController::class)->middleware('auth:sanctum');
+Route::apiResource('applyteacher', TeacherApplicationController::class)->except(['destroy'])->middleware('auth:sanctum');
 // ticket routes
-Route::apiResource('ticket', TicketController::class)->middleware('auth:sanctum');
+Route::apiResource('ticket', TicketController::class)->except(['update', 'destroy'])->middleware('auth:sanctum');
 Route::post('/contactAdmin', [TicketController::class, 'contactAdmin'])->middleware('auth:sanctum');
 Route::get('/admintickets', [TicketController::class, 'adminTickets'])->middleware('auth:sanctum');
 // faq routes
-Route::apiResource('faq', FaqController::class);
+Route::apiResource('faq', FaqController::class)->only(['index', 'show']);
 // learnprogress routes
-Route::apiResource('learnprogress', LearnprogressController::class)->middleware('auth:sanctum');
+Route::apiResource('learnprogress', LearnprogressController::class)->except(['destroy'])->middleware('auth:sanctum');
 Route::get('/progress/card/{id?}', [LearnprogressController::class, 'cardProgress'])->middleware('auth:sanctum');
 Route::get('/progress/stack/{id?}', [LearnprogressController::class, 'stackProgress'])->middleware('auth:sanctum');
 Route::get('/progress/course/{id?}', [LearnprogressController::class, 'courseProgress'])->middleware('auth:sanctum');
 Route::put('/course/{id}/reset', [CourseController::class, 'resetProgress'])->middleware('auth:sanctum');
 
-Route::apiResource('rating', RatingController::class)->middleware('auth:sanctum');
+Route::apiResource('rating', RatingController::class)->except(['destroy'])->middleware('auth:sanctum');
 
 //Admin action routes
 Route::apiResource('admin/faqs', Admin\AdminFaqController::class)->middleware('auth:sanctum');

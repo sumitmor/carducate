@@ -28,7 +28,7 @@ class CategoryController extends Controller
         $category = Category::firstOrCreate([
             'category_name' => $validated['category_name'],
         ]);
-        
+
         return response()->json([
             'message' => $category->wasRecentlyCreated ? 'Category created successfully!' : 'Category already exists!',
             'category' => $category
@@ -42,21 +42,5 @@ class CategoryController extends Controller
     {
         $category = Category::find($id);
         return $category;
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
     }
 }
