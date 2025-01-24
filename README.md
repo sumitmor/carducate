@@ -55,7 +55,14 @@ $ php artisan db:seed
 $ php artisan storage:link
 ```
 
-### 6. Server starten
+### 6. Optimizen
+
+```bash
+$ php artisan optimize
+```
+
+
+### 7. Server starten
 
 Starte den lokalen Entwicklungsserver von Laravel:
 
