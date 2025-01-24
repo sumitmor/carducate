@@ -26,12 +26,6 @@ class UserinfoController extends Controller
         $userinfo = UserInfo::getUserinfo($user);
         $userinfo->load(['roles']);
 
-        // Ensure the avatar has an absolute URL
-        if ($userinfo->avatar) {
-            $userinfo->avatar = url($userinfo->avatar); // Convert to absolute URL
-        }
-
-
         return response()->json([
             'user' => $user,
             'userinfo' => $userinfo,
@@ -59,7 +53,7 @@ class UserinfoController extends Controller
         if (is_null($request['name'])) unset($request['name']);
         if (is_null($request['email'])) unset($request['email']);
         if (is_null($request['password'])) unset($request['password']);
-        
+
         $validator = Validator::make($request->all(), [
             'name' => 'string|max:255',
             'email' => 'string|email|max:255|unique:users,email,',
@@ -100,10 +94,11 @@ class UserinfoController extends Controller
 
         // Handle the file
         if ($request->hasFile('avatar')) {
+            if ($userinfo->avatar) {
+                $oldFilePath = str_replace('storage/', '', $userinfo->getRawOriginal('avatar'));
+                Storage::disk('public')->delete($oldFilePath);
+            }
             $file = $request->file('avatar');
-
-            // Generate a unique filename
-            $filename = uniqid() . '.' . $file->getClientOriginalExtension();
 
             // Store the file (e.g., in the "public/avatars" directory)
             $filePath = $file->store("avatars", "public");
@@ -135,6 +130,10 @@ class UserinfoController extends Controller
             'updated_at' => now()
         ]);
 
+        if ($userinfo->avatar) {
+            $oldFilePath = str_replace('storage/', '', $userinfo->getRawOriginal('avatar'));
+            Storage::disk('public')->delete($oldFilePath);
+        }
         $user->delete();
         return response()->json(['message' => 'Account deleted'], 200);
     }

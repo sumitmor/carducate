@@ -15,6 +15,15 @@ class Userinfo extends Model
 
     protected $fillable = ['id','avatar'];
 
+    // Custom accessor to return the absolute URL for 'avatar'
+    public function getAvatarAttribute($value)
+    {
+        if ($value) {
+            return url($value);
+        }
+        return null;
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id');

@@ -15,8 +15,18 @@ class Card extends Model
     protected $fillable = [
         'question',
         'answer',
-        'stack_id'
+        'stack_id',
+        'img'
     ];
+
+    // Custom accessor to return the absolute URL for 'img'
+    public function getImgAttribute($value)
+    {
+        if ($value) {
+            return url($value);
+        }
+        return null;
+    }
 
     public function stack(): BelongsTo
     {
