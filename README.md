@@ -25,7 +25,7 @@ $ cp .env.example .env
 Bearbeite die `.env`-Datei und passe die folgenden Konfigurationen an:
 
 - Bearbeite die DB Connection
-- Setze den REACT_APPLICATION_PORT (wegen CORS)
+- Setze den ```REACT_APPLICATION_PORT``` (wegen CORS)
 
 ### 3. Anwendungsschlüssel generieren
 
