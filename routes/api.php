@@ -31,7 +31,6 @@ use App\Http\Controllers\TicketReceiverController;
 use App\Http\Controllers\TeacherApplicationController;
 
 use App\Http\Controllers\UserinfoController;
-use App\Http\Controllers\UserinfoUserController;
 
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CategoryCardsController;
@@ -92,7 +91,6 @@ Route::apiResource('card', CardController::class)->middleware('auth:sanctum');
 Route::apiResource('category.cards', CategoryCardsController::class);
 Route::apiResource('category', CategoryController::class);
 // userinfo routes
-Route::apiResource('userinfo.user', UserinfoUserController::class)->middleware('auth:sanctum');
 Route::apiResource('userinfo', UserinfoController::class)->only(['index'])->middleware('auth:sanctum');
 Route::put('/userinfo', [UserinfoController::class, 'updateSelf'])->middleware('auth:sanctum');
 Route::post('/userinfo/avatar', [UserinfoController::class, 'uploadAvatar'])->middleware('auth:sanctum');
@@ -106,8 +104,6 @@ Route::apiResource('role', RoleController::class)->middleware('auth:sanctum');
 // teacher application routes
 Route::apiResource('applyteacher', TeacherApplicationController::class)->middleware('auth:sanctum');
 // ticket routes
-Route::apiResource('ticket.sender', TicketSenderController::class)->middleware('auth:sanctum');
-Route::apiResource('ticket.receiver', TicketReceiverController::class)->middleware('auth:sanctum');
 Route::apiResource('ticket', TicketController::class)->middleware('auth:sanctum');
 Route::post('/contactAdmin', [TicketController::class, 'contactAdmin'])->middleware('auth:sanctum');
 Route::get('/admintickets', [TicketController::class, 'adminTickets'])->middleware('auth:sanctum');

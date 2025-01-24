@@ -17,14 +17,4 @@ class Ticket extends Model
         'status',
         'msg'
     ];
-
-    public function sender(): BelongsTo
-    {
-        return $this->belongsTo(Userinfo::class);
-    }
-
-    public function receiver(): BelongsTo
-    {
-        return $this->belongsTo(Userinfo::class);
-    }
 }
